@@ -306,3 +306,54 @@ describe("splitIntoTweets", () => {
 		}
 	});
 });
+
+describe("split URL context", () => {
+	it.each([
+		["exposing a domain after @", "a".repeat(279) + "@x.co " + "b".repeat(275)],
+		["ending a post at a new TLD", "a".repeat(275) + "!x.cox"],
+		["exposing a domain after #", "a".repeat(279) + "#x.co " + "b".repeat(275)],
+	])("does not emit overweight posts when %s", (_, text) => {
+		const chunks = splitIntoTweets(text);
+		expect(chunks.join("").replaceAll(" ", "")).toBe(text.replaceAll(" ", ""));
+		for (const chunk of chunks) {
+			expect(analyzeTweetText(chunk).weightedLength).toBeLessThanOrEqual(280);
+		}
+	});
+});
+
+describe("split safeguards", () => {
+	it("preserves whitespace that belongs to a grapheme across a hard break", () => {
+		const prefix = "a".repeat(280);
+		expect(splitIntoTweets(prefix + " \u0301b")).toEqual([prefix, " \u0301b"]);
+	});
+
+	it("never exceeds X's limit even if the caller supplies a higher limit", () => {
+		expect(splitIntoTweets("界".repeat(141), 300)).toEqual(["界".repeat(140), "界"]);
+	});
+
+	it("keeps a newly exposed long URL intact", () => {
+		const prefix = "a".repeat(279) + "@";
+		const url = "x.co/" + "a".repeat(500);
+		expect(splitIntoTweets(prefix + url)).toEqual([prefix, url]);
+	});
+
+	it("keeps modern emoji together at the limit", () => {
+		const emoji = "😶‍🌫️";
+		expect(splitIntoTweets(emoji.repeat(141))).toEqual([emoji.repeat(140), emoji]);
+	});
+
+	it("splits before a URL with an attached virama when the mark exceeds the limit", () => {
+		const url = "x.co\u0a4d";
+		expect(splitIntoTweets("界".repeat(128) + " " + url)).toEqual(["界".repeat(128), url]);
+	});
+
+	it("discards padding without dropping content or emitting blank posts", () => {
+		expect(splitIntoTweets("\t hi   there \n", 6)).toEqual(["hi", "there"]);
+		expect(splitIntoTweets(" \r\n".repeat(200))).toEqual([]);
+	});
+
+	it("rejects indivisible entities above the requested limit", () => {
+		expect(() => splitIntoTweets("example.com", 22)).toThrow(/URL or grapheme/);
+		expect(() => splitIntoTweets("a" + "\u0301".repeat(281))).toThrow(/URL or grapheme/);
+	});
+});

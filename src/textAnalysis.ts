@@ -1,10 +1,6 @@
-import extractUrlsWithIndices from "twitter-text/dist/esm/extractUrlsWithIndices.js";
-import parseTweet from "twitter-text/dist/esm/parseTweet.js";
-import { graphemeSegments } from "unicode-segmenter/grapheme";
+import { urlSpans } from "./urlSpans";
 
-// Deep ESM imports are deliberate: twitter-text's default export eagerly pulls
-// every autolinking API into the Obsidian bundle. The dependency is pinned so
-// this narrow official surface cannot drift underneath us.
+export const MAX_TWEET_LENGTH = 280;
 
 export interface TextBoundary {
 	/** UTF-16 index immediately after this indivisible URL or grapheme. */
@@ -14,51 +10,83 @@ export interface TextBoundary {
 }
 
 export interface TweetTextAnalysis {
-	/** NFC text, matching the normalization X applies before counting. */
 	normalizedText: string;
-	/** X-weighted length, including transformed URLs and emoji sequences. */
 	weightedLength: number;
-	/** Whether twitter-text considers the normalized text a valid 280-char post. */
 	valid: boolean;
-	/** Safe split positions that never bisect a URL or Unicode grapheme. */
 	boundaries: TextBoundary[];
 }
 
-/**
- * Analyze post text with X's official twitter-text rules. This is the sole
- * counting boundary used by the composer and splitter.
- */
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Trim only whole whitespace graphemes, keeping any attached marks. */
+export function trimTweetPadding(text: string): string {
+	const trimmed = text.trim();
+	if (!trimmed || trimmed === text) return trimmed;
+	const start = text.length - text.trimStart().length;
+	const segments = graphemes.segment(text);
+	const first = segments.containing(start)!;
+	const last = segments.containing(start + trimmed.length - 1)!;
+	return text.slice(first.index, last.index + last.segment.length);
+}
+
+// https://github.com/twitter/twitter-text/blob/v3.1.0/config/v3.json
+// Weights are expressed in whole units (100 / 100 and 200 / 100).
+const singleWeight = /^[\u0000-\u10ff\u2000-\u200d\u2010-\u201f\u2032-\u2037]$/u;
+
+// Prefer the runtime's RGI emoji set. Safari before 17 has Segmenter but
+// lacks RegExp Unicode sets, so recognize the component sequences there.
+const pictograph = String.raw`\p{Extended_Pictographic}\ufe0f?\p{Emoji_Modifier}?`;
+const tokens = "unicodeSets" in RegExp.prototype
+	? new RegExp(String.raw`\p{RGI_Emoji}|[0-9#*]\u20e3|.`, "gsv")
+	: new RegExp([
+		/[0-9#*]\ufe0f?\u20e3/u.source,
+		/\p{Regional_Indicator}{2}/u.source,
+		/\u{1f3f4}[\u{e0020}-\u{e007e}]+\u{e007f}/u.source,
+		String.raw`${pictograph}(?:\u200d${pictograph})*`,
+		".",
+	].join("|"), "gsu");
+
+function graphemeWeight(segment: string): number {
+	if (segment.length === 1) return singleWeight.test(segment) ? 1 : 2;
+	let weight = 0;
+	for (const token of segment.match(tokens) ?? []) {
+		weight += singleWeight.test(token) ? 1 : 2;
+	}
+	return weight;
+}
+
+/** URL spans and grapheme clusters can overlap. Only split outside both. */
+export function* tweetBoundaries(normalizedText: string): Generator<TextBoundary> {
+	const urls = urlSpans(normalizedText);
+	let url = urls.next().value;
+	let weightedLength = 0;
+	for (const { index, segment } of graphemes.segment(normalizedText)) {
+		const end = index + segment.length;
+		if (url && url.start < end) {
+			if (index <= url.start) {
+				weightedLength += graphemeWeight(normalizedText.slice(index, url.start)) + 23;
+			}
+			if (end < url.end) continue;
+			weightedLength += graphemeWeight(normalizedText.slice(url.end, end));
+			url = urls.next().value;
+		} else {
+			weightedLength += graphemeWeight(segment);
+		}
+		yield { index: end, weightedLength };
+	}
+}
+
 export function analyzeTweetText(text: string): TweetTextAnalysis {
 	const normalizedText = text.normalize("NFC");
-	const parsed = parseTweet(normalizedText);
-	const urls = extractUrlsWithIndices(normalizedText);
-	const urlAt = new Map(urls.map((url) => [url.indices[0], url]));
-	const boundaries: TextBoundary[] = [];
-	let weightedLength = 0;
-	let skipUntil = 0;
-
-	for (const part of graphemeSegments(normalizedText)) {
-		if (part.index < skipUntil) continue;
-
-		const url = urlAt.get(part.index);
-		if (url) {
-			weightedLength += 23;
-			skipUntil = url.indices[1];
-			boundaries.push({ index: skipUntil, weightedLength });
-			continue;
-		}
-
-		weightedLength += parseTweet(part.segment).weightedLength;
-		boundaries.push({
-			index: part.index + part.segment.length,
-			weightedLength,
-		});
-	}
-
+	const boundaries = Array.from(tweetBoundaries(normalizedText));
+	const weightedLength = boundaries.at(-1)?.weightedLength ?? 0;
 	return {
 		normalizedText,
-		weightedLength: parsed.weightedLength,
-		valid: parsed.valid,
+		weightedLength,
+		valid:
+			weightedLength > 0 &&
+			weightedLength <= MAX_TWEET_LENGTH &&
+			!/[\ufeff\ufffe\uffff]/u.test(normalizedText),
 		boundaries,
 	};
 }

@@ -291,6 +291,7 @@ describe("NoteTweet runtime", () => {
 			>;
 			pasteLongUrlPrevented: boolean;
 			pasteSplit: { prevented: boolean; values: string[] };
+			splitAtMention: string[];
 			enterCjkRows: number;
 			enterLongUrlRows: number;
 		}>(
@@ -358,12 +359,14 @@ describe("NoteTweet runtime", () => {
 					states: {
 						longUrlAtLimit: state("a".repeat(256) + " " + longUrl),
 						familyEmoji: state("👨‍👩‍👧‍👦".repeat(140)),
+						modernEmoji: state("❤️‍🔥".repeat(140)),
 						cjkOver: state("界".repeat(141)),
 						combiningAtLimit: state("e\\u0301".repeat(280)),
 						latinAtLimit: state("a".repeat(280)),
 					},
 					pasteLongUrlPrevented: paste(longUrl).prevented,
 					pasteSplit,
+					splitAtMention: paste("a".repeat(279) + "@x.co " + "b".repeat(275)).values,
 					enterCjkRows: enterRows("界".repeat(140)),
 					enterLongUrlRows: enterRows(longUrl),
 				};
@@ -379,6 +382,11 @@ describe("NoteTweet runtime", () => {
 			postDisabled: false,
 		});
 		expect(result.states.familyEmoji).toEqual({
+			count: "0",
+			over: false,
+			postDisabled: false,
+		});
+		expect(result.states.modernEmoji).toEqual({
 			count: "0",
 			over: false,
 			postDisabled: false,
@@ -404,6 +412,11 @@ describe("NoteTweet runtime", () => {
 		expect(result.pasteSplit.values[1]).toContain(
 			`https://example.com/${"a".repeat(300)}`,
 		);
+		expect(result.splitAtMention).toEqual([
+			"a".repeat(279) + "@",
+			"x.co",
+			"b".repeat(275),
+		]);
 		expect(result.enterCjkRows).toBe(2);
 		expect(result.enterLongUrlRows).toBe(1);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -664,8 +677,8 @@ describe("NoteTweet runtime", () => {
 	});
 
 	test("quick-post selection uses the configured default account", async () => {
-		const { obsidian, plugin } = getContext();
-		const notePath = "nt-e2e-default-account.md";
+		const { obsidian, plugin, sandbox } = getContext();
+		const notePath = sandbox.path("nt-e2e-default-account.md");
 		await plugin.updateDataAndReload(
 			() => ({
 				accounts: [
@@ -683,8 +696,6 @@ describe("NoteTweet runtime", () => {
 		try {
 			await obsidian.dev.evalJsonAsync<boolean>(
 				`(async () => {
-					const existing = app.vault.getAbstractFileByPath(${JSON.stringify(notePath)});
-					if (existing) await app.vault.delete(existing);
 					const file = await app.vault.create(${JSON.stringify(notePath)}, "Quick post text");
 					await app.workspace.getLeaf(false).openFile(file);
 					const editor = app.workspace.activeLeaf.view.editor;
@@ -726,8 +737,6 @@ describe("NoteTweet runtime", () => {
 					for (const button of document.querySelectorAll("button")) {
 						if (button.textContent === "Great!") button.click();
 					}
-					const file = app.vault.getAbstractFileByPath(${JSON.stringify(notePath)});
-					if (file) await app.vault.delete(file);
 					delete window.__ntOriginalConnectAccount;
 					delete window.__ntQuickProbe;
 					return true;
@@ -738,7 +747,11 @@ describe("NoteTweet runtime", () => {
 	});
 
 	test("attaches images from the vault picker and from a paste", async () => {
-		const { obsidian } = getContext();
+		const { obsidian, sandbox } = getContext();
+		const pickerPath = sandbox.path("nt-e2e-temp.png");
+		const pastePath = sandbox.path("paste.png");
+		const unrelated = "Pasted image unrelated.md";
+		await sandbox.write(unrelated, "Keep this note");
 		const imgSelector = ".postTweetModal .nt-attachment img";
 		// 2x2 red PNG.
 		const png =
@@ -752,9 +765,7 @@ describe("NoteTweet runtime", () => {
 			`(async () => {
 				const bin = atob(${JSON.stringify(png)}); const bytes = new Uint8Array(bin.length);
 				for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-				const existing = app.vault.getAbstractFileByPath("nt-e2e-temp.png");
-				if (existing) await app.vault.delete(existing);
-				await app.vault.createBinary("nt-e2e-temp.png", bytes.buffer);
+				await app.vault.createBinary(${JSON.stringify(pickerPath)}, bytes.buffer);
 				return true;
 			})()`,
 		);
@@ -785,8 +796,8 @@ describe("NoteTweet runtime", () => {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {
 					const items = Array.from(document.querySelectorAll(".suggestion-item"));
-					const target = items.find((el) => el.textContent.includes("nt-e2e-temp.png"));
-					(target ?? items[0]).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+					const target = items.find((el) => el.textContent === ${JSON.stringify(pickerPath)});
+					target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 					return true;
 				})()`,
 			);
@@ -808,7 +819,14 @@ describe("NoteTweet runtime", () => {
 					dt.items.add(new File([bytes], "clip.png", { type: "image/png" }));
 					const ta = document.querySelector(".postTweetModal textarea.tweetArea");
 					ta.focus();
-					ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+					// Resolve only this paste into the sandbox, without changing vault settings.
+					const original = app.fileManager.getAvailablePathForAttachment;
+					try {
+						app.fileManager.getAvailablePathForAttachment = async () => ${JSON.stringify(pastePath)};
+						ta.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+					} finally {
+						app.fileManager.getAvailablePathForAttachment = original;
+					}
 					return true;
 				})()`,
 			);
@@ -820,25 +838,12 @@ describe("NoteTweet runtime", () => {
 				{ ...WAIT_OPTS, message: "Pasted attachment did not render." },
 			);
 
-			const total = await obsidian.dev.evalJson<number>(
-				`document.querySelectorAll(${JSON.stringify(imgSelector)}).length`,
-			);
-			expect(total).toBe(2);
+			expect(await sandbox.exists("paste.png")).toBe(true);
 		} finally {
-			// Close the composer and remove the seeded + pasted images from the vault.
 			await obsidian.dev.evalJson<boolean>(
 				`(() => { for (let i=0;i<12 && document.querySelector(".modal-container");i++){ (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",code:"Escape",keyCode:27,which:27,bubbles:true})); } return true; })()`,
 			);
-			await obsidian.dev.evalJsonAsync<boolean>(
-				`(async () => {
-					for (const file of app.vault.getFiles()) {
-						if (file.path === "nt-e2e-temp.png" || file.name.startsWith("Pasted image ")) {
-							await app.vault.delete(file);
-						}
-					}
-					return true;
-				})()`,
-			);
 		}
+		expect(await sandbox.exists(unrelated), "Paste cleanup deleted an unrelated note").toBe(true);
 	});
 });

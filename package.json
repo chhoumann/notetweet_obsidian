@@ -47,9 +47,5 @@
 		"typescript": "6.0.3",
 		"typescript-eslint": "8.75.0",
 		"vitest": "5.1.2"
-	},
-	"dependencies": {
-		"twitter-text": "3.1.0",
-		"unicode-segmenter": "0.17.3"
 	}
 }
