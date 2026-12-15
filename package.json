@@ -35,7 +35,7 @@
 		"url": "git+https://github.com/chhoumann/notetweet_obsidian.git"
 	},
 	"devDependencies": {
-		"@types/node": "24.19.2",
+		"@types/node": "24.19.4",
 		"@vitest/coverage-v8": "5.1.2",
 		"esbuild": "0.28.2",
 		"eslint": "10.16.0",
@@ -45,7 +45,7 @@
 		"obsidian-e2e": "0.15.0",
 		"obsidian-test-kit": "0.2.0",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.74.0",
+		"typescript-eslint": "8.75.0",
 		"vitest": "5.1.2"
 	},
 	"dependencies": {
