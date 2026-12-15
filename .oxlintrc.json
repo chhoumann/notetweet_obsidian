@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript"],
-	"jsPlugins": ["./tools/oxlint-obsidian-plugin/index.mjs"],
+	"jsPlugins": ["obsidian-policy/oxlint"],
 	"categories": { "correctness": "off" },
 	"env": { "node": true, "browser": true },
 	"globals": { "activeDocument": "readonly", "activeWindow": "readonly" },

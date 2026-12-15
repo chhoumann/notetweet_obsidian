@@ -47,13 +47,13 @@ release asset.
 
 - `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
 - `pnpm run build`: typecheck, then production esbuild bundle (`main.js`).
-- `pnpm run lint`: Oxlint with the Obsidian JS plugin. `tests/lint.test.ts`
-  exercises the rules on valid and invalid files.
+- `pnpm run lint`: Oxlint with the seven `obsidian-policy` rules enabled in
+  `.oxlintrc.json`. `tests/lint.test.ts` exercises them on valid and invalid files.
 - `pnpm run format <paths>`: format the files you touched with Oxfmt. Add
   `--check` to verify formatting without writing.
 - `pnpm run typecheck` and `pnpm run typecheck:e2e` use the TypeScript 7
   compiler through its native `tsc` binary. The latter checks both unit and
-  E2E tests. The Obsidian rules live in `tools/oxlint-obsidian-plugin/`.
+  E2E tests.
 - `pnpm run test`: Vitest unit suite (jsdom-free, `node` environment).
 - `pnpm run test:coverage`: unit suite with V8 coverage.
 - `pnpm run test:e2e`: build, e2e typecheck, then run the live Obsidian E2E suite

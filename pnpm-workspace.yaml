@@ -8,6 +8,7 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - obsidian-e2e
+  - obsidian-policy@0.1.0
   - obsidian-test-kit
   # GHSA-333x-w4r6-6crp, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h,
   # GHSA-w74x-v6f9-j3xg. Trusted-publisher release with SLSA provenance.
