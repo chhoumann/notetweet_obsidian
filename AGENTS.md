@@ -43,8 +43,13 @@ release asset.
 ## Build, Test, and Development Commands
 - `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
 - `pnpm run build`: typecheck, then production esbuild bundle (`main.js`).
-- `pnpm run lint`: ESLint over the TypeScript sources.
-- `pnpm run typecheck`: `tsc --noEmit` over `src/`.
+- `pnpm run lint`: Oxlint with the Obsidian JS plugin. `tests/lint.test.ts`
+  exercises the rules on valid and invalid files.
+- `pnpm run format <paths>`: format the files you touched with Oxfmt. Add
+  `--check` to verify formatting without writing.
+- `pnpm run typecheck` and `pnpm run typecheck:e2e` use the TypeScript 7
+  compiler via the `typescript7` alias. The Obsidian lint plugin still needs
+  the TypeScript 6 JavaScript API, so both scripts select the compiler explicitly.
 - `pnpm run test`: Vitest unit suite (jsdom-free, `node` environment).
 - `pnpm run test:coverage`: unit suite with V8 coverage.
 - `pnpm run test:e2e`: build, e2e typecheck, then run the live Obsidian E2E suite
@@ -62,9 +67,8 @@ pnpm run typecheck:e2e
 ```
 
 ## Coding Style & Naming Conventions
-Tab indentation is used in config; source follows the existing 2-space TypeScript
-style. Use camelCase for variables and functions, PascalCase for classes and
-modal components. Prefer inline type-only imports (ESLint enforces
+Use tabs in TypeScript, camelCase for variables and functions, and PascalCase
+for classes and modal components. Prefer inline type-only imports (Oxlint enforces
 `consistent-type-imports`). Route user-facing messages through `src/log.ts`
 (NoteTweet surfaces everything as Obsidian notices, not console logs).
 
