@@ -1,11 +1,12 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript"],
-	"jsPlugins": ["eslint-plugin-obsidianmd"],
+	"jsPlugins": ["./tools/oxlint-obsidian-plugin/index.mjs"],
 	"categories": { "correctness": "off" },
 	"env": { "node": true, "browser": true },
 	"globals": { "activeDocument": "readonly", "activeWindow": "readonly" },
 	"ignorePatterns": [
+		".release-toolkit/**",
 		"node_modules",
 		".lint-*",
 		"main.js",

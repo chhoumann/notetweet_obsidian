@@ -1,6 +1,7 @@
 # Repository Guidelines
 
 ## Project Overview
+
 NoteTweet is an Obsidian community plugin for posting tweets and threads to X
 (formerly Twitter) directly from your notes. It provides a writing-first composer
 modal, "post selection" and "post file as thread" commands, `THREAD START` /
@@ -10,6 +11,7 @@ an optional self-hosted scheduler. API credentials live in Obsidian's built-in
 encrypted Secret Storage, not in `data.json`.
 
 ## Project Structure & Module Organization
+
 Source lives in `src/`. Plugin registration and command wiring are in
 `src/main.ts`; the X API client is `src/xApi.ts` (with OAuth 1.0a signing in
 `src/oauth1.ts`); tweet parsing/splitting is `src/tweet.ts`; settings and their
@@ -28,6 +30,7 @@ release packaging, not hand-edited. `styles.css` is a hand-written, committed
 release asset.
 
 ## Tooling & GitHub
+
 - Use `pnpm` for package management and scripts. Avoid npm/yarn/bun. Node 24 and
   the pnpm version are pinned in `.mise.toml`.
 - Use the GitHub CLI (`gh`) for issues, PRs, and releases.
@@ -41,6 +44,7 @@ release asset.
   merge waiting for self-approval.
 
 ## Build, Test, and Development Commands
+
 - `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
 - `pnpm run build`: typecheck, then production esbuild bundle (`main.js`).
 - `pnpm run lint`: Oxlint with the Obsidian JS plugin. `tests/lint.test.ts`
@@ -48,8 +52,8 @@ release asset.
 - `pnpm run format <paths>`: format the files you touched with Oxfmt. Add
   `--check` to verify formatting without writing.
 - `pnpm run typecheck` and `pnpm run typecheck:e2e` use the TypeScript 7
-  compiler via the `typescript7` alias. The Obsidian lint plugin still needs
-  the TypeScript 6 JavaScript API, so both scripts select the compiler explicitly.
+  compiler through its native `tsc` binary. The latter checks both unit and
+  E2E tests. The Obsidian rules live in `tools/oxlint-obsidian-plugin/`.
 - `pnpm run test`: Vitest unit suite (jsdom-free, `node` environment).
 - `pnpm run test:coverage`: unit suite with V8 coverage.
 - `pnpm run test:e2e`: build, e2e typecheck, then run the live Obsidian E2E suite
@@ -67,12 +71,14 @@ pnpm run typecheck:e2e
 ```
 
 ## Coding Style & Naming Conventions
+
 Use tabs in TypeScript, camelCase for variables and functions, and PascalCase
 for classes and modal components. Prefer inline type-only imports (Oxlint enforces
 `consistent-type-imports`). Route user-facing messages through `src/log.ts`
 (NoteTweet surfaces everything as Obsidian notices, not console logs).
 
 ## Testing Guidelines
+
 Vitest runs in the `node` environment and aliases `obsidian` to
 `tests/obsidian.ts`, which re-exports the shared, node-safe `obsidian-test-kit`
 stub; it cannot load real Obsidian modules. If a test needs an Obsidian API the
@@ -90,6 +96,7 @@ Record the exact Obsidian version, platform, vault setup, command or API call
 invoked, console/runtime errors, and plugin state before and after.
 
 ## Obsidian Runtime Workflow (isolated worktree instance)
+
 In a worktree, do **not** race a shared `dev` vault - multiple worktree agents
 would clobber each other on the plugin symlink, `data.json`, and
 `plugin:reload`. Use the shared `obsidian-e2e` instance runner instead. The four
@@ -126,6 +133,7 @@ pnpm run obsidian:e2e -- dev:errors
   ```
 
 ### Stopping an isolated instance (avoid leaks)
+
 Each started instance is a real Obsidian process tree plus a private profile
 directory. Removing a worktree does **not** stop it. Stop it explicitly:
 
@@ -141,6 +149,7 @@ worktrees, and other plugins' instances are untouched. `start:e2e-obsidian` and
 exists) before launching, so you rarely need `stop` by hand.
 
 ## Evidence-First Bug Triage
+
 - Default workflow: reproduce in Obsidian first, then implement the fix, then
   verify in Obsidian again, then add/adjust unit tests for regression coverage.
 - Do not assume a reported bug still exists; confirm current behavior before
@@ -151,6 +160,7 @@ exists) before launching, so you rarely need `stop` by hand.
   image upload is desktop only).
 
 ## Release & PR Expectations
+
 Releases run on the shared forensic PR-to-release pipeline
 (`chhoumann/obsidian-plugin-workflows`). After a green CI run on `master`, a
 per-repo GitHub App bot opens or refreshes a single standing release PR that
