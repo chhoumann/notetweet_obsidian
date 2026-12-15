@@ -1,6 +1,5 @@
 allowBuilds:
   esbuild: true
-  core-js: false
 
 # Refuse to resolve versions published less than 7 days ago. Most malicious
 # npm publishes are detected and pulled within that window. Exclusions are our

@@ -1,6 +1,6 @@
-import { analyzeTweetText, type TextBoundary } from "./textAnalysis";
+import { MAX_TWEET_LENGTH, trimTweetPadding, tweetBoundaries } from "./textAnalysis";
 
-export const MAX_TWEET_LENGTH = 280;
+export { MAX_TWEET_LENGTH };
 
 export const THREAD_START = "THREAD START";
 export const THREAD_END = "THREAD END";
@@ -144,80 +144,55 @@ export function splitIntoTweets(
 		throw new RangeError("Tweet length must be a positive number.");
 	}
 
-	const analysis = analyzeTweetText(text);
-	const { normalizedText, boundaries } = analysis;
-	if (analysis.weightedLength <= maxLength) {
-		return normalizedText.trim().length > 0 ? [normalizedText] : [];
-	}
+	const limit = Math.min(maxLength, MAX_TWEET_LENGTH);
+	let remaining = text.normalize("NFC");
+	if (fits(remaining, limit)) return remaining.trim() ? [remaining] : [];
 
 	const chunks: string[] = [];
-	let startIndex = 0;
-	let startBoundary = 0;
-	let consumedWeight = 0;
-
-	while (startBoundary < boundaries.length) {
-		const limit = findLimit(boundaries, startBoundary, consumedWeight, maxLength);
-		if (limit === startBoundary) {
-			throw new Error("A single URL or grapheme exceeds the tweet length limit.");
-		}
-
-		const endBoundary = chooseBreak(
-			normalizedText,
-			boundaries,
-			startBoundary,
-			limit,
-			startIndex,
-		);
-		const endIndex = boundaries[endBoundary - 1].index;
-		const chunk = normalizedText.slice(startIndex, endIndex).trim();
-		if (chunk.length > 0) chunks.push(chunk);
-
-		consumedWeight = boundaries[endBoundary - 1].weightedLength;
-		startBoundary = endBoundary;
-		startIndex = endIndex;
+	remaining = trimTweetPadding(remaining);
+	while (remaining) {
+		const end = nextBreak(remaining, limit);
+		chunks.push(trimTweetPadding(remaining.slice(0, end)));
+		remaining = trimTweetPadding(remaining.slice(end));
 	}
-
 	return chunks;
 }
 
-function findLimit(
-	boundaries: TextBoundary[],
-	start: number,
-	consumedWeight: number,
-	maxLength: number,
-): number {
-	let end = start;
-	while (
-		end < boundaries.length &&
-		boundaries[end].weightedLength - consumedWeight <= maxLength
-	) {
-		end++;
+/** A cut can expose a new URL at either end of the resulting post. */
+function nextBreak(text: string, limit: number): number {
+	const ends: number[] = [];
+	let sentence = 0;
+	let whitespace = 0;
+	let previous = 0;
+
+	for (const { index, weightedLength } of tweetBoundaries(text)) {
+		if (weightedLength > limit) break;
+		if (index === text.length) return index;
+		if (/^\s+$/u.test(text.slice(previous, index))) {
+			whitespace = index;
+			if (/[.?!]/.test(text[previous - 1])) sentence = index;
+		}
+		ends.push(index);
+		previous = index;
 	}
-	return end;
+
+	// Whitespace separates URL entities, so dropping it preserves the count.
+	if (sentence) return sentence;
+	if (whitespace) return whitespace;
+
+	// A hard wrap can turn "x.cox" into "x.co". Recount the actual prefix,
+	// backing up only along safe boundaries in the original text.
+	while (ends.length) {
+		const end = ends.pop()!;
+		const candidate = text.slice(0, end);
+		if (!candidate.includes(".") || fits(candidate, limit)) return end;
+	}
+	throw new Error("A single URL or grapheme exceeds the tweet length limit.");
 }
 
-function chooseBreak(
-	text: string,
-	boundaries: TextBoundary[],
-	start: number,
-	limit: number,
-	startIndex: number,
-): number {
-	if (limit === boundaries.length) return limit;
-
-	let sentenceBreak = -1;
-	let whitespaceBreak = -1;
-	for (let index = start; index < limit; index++) {
-		const unitStart = index === start ? startIndex : boundaries[index - 1].index;
-		const unit = text.slice(unitStart, boundaries[index].index);
-		if (/^\s+$/u.test(unit)) whitespaceBreak = index + 1;
-		if (/[.?!]$/u.test(unit) && index + 1 < limit) {
-			const nextStart = boundaries[index].index;
-			const next = text.slice(nextStart, boundaries[index + 1].index);
-			if (/^\s+$/u.test(next)) sentenceBreak = index + 1;
-		}
+function fits(text: string, limit: number): boolean {
+	for (const { weightedLength } of tweetBoundaries(text)) {
+		if (weightedLength > limit) return false;
 	}
-
-	if (sentenceBreak > start) return sentenceBreak;
-	return whitespaceBreak > start ? whitespaceBreak : limit;
+	return true;
 }
