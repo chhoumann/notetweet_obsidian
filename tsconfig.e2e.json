@@ -1,9 +1,9 @@
 {
 	"extends": "./tsconfig.json",
-	"include": ["tests/**/*.ts"],
-	"exclude": ["node_modules", "tests/obsidian.ts"],
+	"include": ["tests/**/*.ts", "src/**/*.test.ts"],
+	"exclude": ["node_modules"],
 	"compilerOptions": {
 		"noEmit": true,
-		"types": ["node", "vitest"]
+		"types": ["node", "vitest/globals"]
 	}
 }

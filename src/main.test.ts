@@ -1,4 +1,5 @@
-import { App, Notice } from "obsidian";
+import { App } from "obsidian";
+import { Notice } from "../tests/obsidian";
 import { ComposeTweetModal, type ComposeOptions } from "./Modals/ComposeTweetModal";
 import NoteTweet from "./main";
 import { ThreadPostError, type TwitterClient } from "./twitter";
@@ -105,8 +106,6 @@ describe("Post tweet command", () => {
 			new Error("offline"),
 		);
 
-		await expect(send({ content: ["later"], postAt: 1_800_000_000_000 })).resolves.toBe(
-			false,
-		);
+		await expect(send({ content: ["later"], postAt: 1_800_000_000_000 })).resolves.toBe(false);
 	});
 });

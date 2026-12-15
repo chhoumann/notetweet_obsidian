@@ -6,13 +6,13 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "pnpm run typecheck && node esbuild.config.mjs production",
-		"typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
+		"typecheck": "tsc --noEmit",
 		"lint": "oxlint --deny-warnings --report-unused-disable-directives .",
 		"format": "oxfmt",
 		"test": "vitest run --passWithNoTests",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
-		"typecheck:e2e": "node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.e2e.json",
+		"typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
 		"test:e2e": "pnpm run build && pnpm run typecheck:e2e && vitest run --config vitest.e2e.config.mts",
 		"obsidian:e2e": "obsidian-e2e run",
 		"provision:e2e-vault": "obsidian-e2e provision",
@@ -39,14 +39,12 @@
 		"@types/node": "24.19.4",
 		"@vitest/coverage-v8": "5.1.2",
 		"esbuild": "0.28.2",
-		"eslint-plugin-obsidianmd": "0.6.0",
 		"obsidian": "1.16.0",
 		"obsidian-e2e": "0.15.0",
 		"obsidian-test-kit": "0.2.0",
 		"oxfmt": "0.82.0",
 		"oxlint": "1.97.0",
-		"typescript": "6.0.3",
-		"typescript7": "npm:typescript@7.0.2",
+		"typescript": "7.0.2",
 		"vitest": "5.1.2"
 	}
 }
