@@ -2,23 +2,6 @@ import { XApiClient, extractApiError } from "./xApi";
 import type { HttpRequest, HttpResponse, TweetPayload } from "./xApi";
 import type { OAuth1Credentials } from "./oauth1";
 
-// xApi.ts imports { requestUrl, arrayBufferToBase64 } from "obsidian", and
-// the shared test stub (tests/obsidian-stub.ts) does not export
-// arrayBufferToBase64. Provide a real polyfill so the base64 assertions
-// below exercise a genuine byte-for-byte conversion; requestUrl is a vi.fn()
-// because every test injects its own HttpRequest.
-vi.mock("obsidian", () => ({
-	requestUrl: vi.fn(),
-	arrayBufferToBase64: (data: ArrayBuffer) => {
-		const bytes = new Uint8Array(data);
-		let binary = "";
-		for (let i = 0; i < bytes.length; i++) {
-			binary += String.fromCharCode(bytes[i]);
-		}
-		return btoa(binary);
-	},
-}));
-
 const credentials: OAuth1Credentials = {
 	consumerKey: "ck",
 	consumerSecret: "cs",
@@ -146,7 +129,7 @@ describe("XApiClient", () => {
 			);
 			expect(body.media_category).toBe("tweet_image");
 			expect(body.media_type).toBe("image/png");
-			expect(body.media).toBe(Buffer.from(png).toString("base64"));
+			expect(body.media).toBe("iVBORw0KGgoA/w==");
 		});
 
 		it("uploads a small GIF via initialize -> append -> finalize", async () => {
@@ -175,7 +158,7 @@ describe("XApiClient", () => {
 			});
 			const append = jsonBody<{ media: string; segment_index: number }>(requests[1]);
 			expect(append.segment_index).toBe(0);
-			expect(append.media).toBe(Buffer.from(gif).toString("base64"));
+			expect(append.media).toBe("R0lGODlhAPksOw==");
 			expect(requests[2].body).toBeUndefined();
 		});
 
