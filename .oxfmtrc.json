@@ -2,5 +2,12 @@
 	"$schema": "./node_modules/oxfmt/configuration_schema.json",
 	"useTabs": true,
 	"sortPackageJson": false,
-	"ignorePatterns": ["main.js", "coverage", ".obsidian-e2e-*", "pnpm-lock.yaml"]
+	"ignorePatterns": [
+		".release-toolkit/**",
+		"main.js",
+		"coverage",
+		".obsidian-e2e-*",
+		"pnpm-lock.yaml"
+	],
+	"overrides": [{ "files": [".github/workflows/*.yml"], "options": { "tabWidth": 4 } }]
 }
