@@ -179,11 +179,11 @@ importers:
         specifier: 1.16.0
         version: 1.16.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
       obsidian-e2e:
-        specifier: 0.15.0
-        version: 0.15.0(vitest@5.1.2)
+        specifier: 0.16.0
+        version: 0.16.0(vitest@5.1.2)
       obsidian-test-kit:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.3.0
+        version: 0.3.0(vitest@5.1.2)
       oxfmt:
         specifier: 0.82.0
         version: 0.82.0
@@ -1048,8 +1048,8 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
-  obsidian-e2e@0.15.0:
-    resolution: {integrity: sha512-T1+YCiK1XB6VnpQ7NtwGGE8zybba23bXxn8gM2rv98Nnx9rw82qKiaaa6jh67NfO4rjeZKT3CQ3r/PdoP3vM3A==}
+  obsidian-e2e@0.16.0:
+    resolution: {integrity: sha512-0uYS8a6OlFoaBipsIxstwKqyL2QWKuCXtBPFW+zBWdbDV0y3RvHPXrGsHn08BA+7zH04OZDP+RG8V+c4udh8vg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -1058,14 +1058,16 @@ packages:
       vitest:
         optional: true
 
-  obsidian-test-kit@0.2.0:
-    resolution: {integrity: sha512-vvmFLICiIkLmhktDkHVL9/0CJSdzW6P+7jbxeKXDo26WiTCN81SDidZm0ElmiSJURUJOza9N12v57Kxb3RKXSg==}
+  obsidian-test-kit@0.3.0:
+    resolution: {integrity: sha512-zFzAwsu3MEaJGdR07jZtbE4rJIa/OGTeMRngSlj7bMwoqb8dacDNIfnaUeqRjxlU1NUc/7EhFBqGIhlMeNPZog==}
     engines: {node: '>=22'}
     peerDependencies:
       '@testing-library/jest-dom': '>=6.0.0'
       vitest: '>=1.0.0'
     peerDependenciesMeta:
       '@testing-library/jest-dom':
+        optional: true
+      vitest:
         optional: true
 
   obsidian@1.16.0:
@@ -1771,14 +1773,14 @@ snapshots:
 
   nanoid@3.3.20: {}
 
-  obsidian-e2e@0.15.0(vitest@5.1.2):
+  obsidian-e2e@0.16.0(vitest@5.1.2):
     dependencies:
       yaml: 2.9.1
     optionalDependencies:
       vitest: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.3.4(@types/node@24.19.4)(esbuild@0.28.2)(yaml@2.9.1))
 
-  obsidian-test-kit@0.2.0(vitest@5.1.2):
-    dependencies:
+  obsidian-test-kit@0.3.0(vitest@5.1.2):
+    optionalDependencies:
       vitest: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.3.4(@types/node@24.19.4)(esbuild@0.28.2)(yaml@2.9.1))
 
   obsidian@1.16.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.13):
