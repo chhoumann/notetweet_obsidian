@@ -39,17 +39,28 @@ it("enforces TypeScript and Obsidian rules and keeps the test exemption local", 
 		}
 	`;
 	const violations = `
-		import { Plugin, PluginSettingTab } from "obsidian";
+		import { Plugin, PluginSettingTab, Setting, type TAbstractFile, type TFile } from "obsidian";
+		const defaultOptions = {};
 		export class Example extends Plugin {
-			onload() {
-				this.addCommand({ id: "post", name: "NoteTweet: Post", callback() {} });
+			onload(entry: TAbstractFile) {
+				this.addCommand({ id: "post", name: "NoteTweet: Post", hotkeys: [{ modifiers: ["Mod"], key: "p" }], callback() {} });
 				document.createElement("p").style.color = "red";
 				setTimeout(() => globalThis.alert("message"), 0);
+				this.registerInterval(window.setInterval(() => console.log("setInterval"), 1000));
+				activeDocument.createElement("style");
+				Object.assign(defaultOptions, this.loadData());
+				this.app.vault.trash(entry as TFile, true);
+				this.app.vault.getFiles().find((file) => file.path === ".obsidian/notes.md");
+				return [navigator.platform, localStorage.getItem("language")];
 			}
 			onunload() { this.app.workspace.detachLeavesOfType("view"); }
 		}
+		export class SampleModal {}
 		export class Settings extends PluginSettingTab {
-			display() { this.containerEl.createEl("h2", { text: "Accounts" }); }
+			display() {
+				this.containerEl.createEl("h2", { text: "Accounts" });
+				new Setting(this.containerEl).setName("Display options").setHeading();
+			}
 		}
 	`;
 
@@ -67,12 +78,24 @@ it("enforces TypeScript and Obsidian rules and keeps the test exemption local", 
 		"plugin.test.ts: eslint(no-unused-vars)",
 		"plugin.test.ts: eslint(prefer-const)",
 		"plugin.test.ts: typescript(consistent-type-imports)",
+		"plugin.ts: obsidianmd(commands/no-default-hotkeys)",
 		"plugin.ts: obsidianmd(commands/no-plugin-name-in-command-name)",
 		"plugin.ts: obsidianmd(detach-leaves)",
+		"plugin.ts: obsidianmd(hardcoded-config-path)",
+		"plugin.ts: obsidianmd(no-forbidden-elements)",
 		"plugin.ts: obsidianmd(no-global-this)",
+		"plugin.ts: obsidianmd(no-sample-code)",
 		"plugin.ts: obsidianmd(no-static-styles-assignment)",
+		"plugin.ts: obsidianmd(no-tfile-tfolder-cast)",
+		"plugin.ts: obsidianmd(object-assign)",
+		"plugin.ts: obsidianmd(platform)",
 		"plugin.ts: obsidianmd(prefer-active-doc)",
+		"plugin.ts: obsidianmd(prefer-file-manager-trash-file)",
+		"plugin.ts: obsidianmd(prefer-get-language)",
 		"plugin.ts: obsidianmd(prefer-window-timers)",
+		"plugin.ts: obsidianmd(sample-names)",
 		"plugin.ts: obsidianmd(settings-tab/no-manual-html-headings)",
+		"plugin.ts: obsidianmd(settings-tab/no-problematic-settings-headings)",
+		"plugin.ts: obsidianmd(vault/iterate)",
 	]);
 });
