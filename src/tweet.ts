@@ -38,12 +38,10 @@ export function parseThread(text: string): string[] {
 	const lines = text.split(/\r\n|\n|\r/);
 	const structuralLines = linesOutsideFencedCode(lines);
 	const startIndex = lines.findIndex(
-		(line, index) =>
-			structuralLines[index] && isStructuralLine(line, THREAD_START),
+		(line, index) => structuralLines[index] && isStructuralLine(line, THREAD_START),
 	);
 	const endIndex = lines.findIndex(
-		(line, index) =>
-			structuralLines[index] && isStructuralLine(line, THREAD_END),
+		(line, index) => structuralLines[index] && isStructuralLine(line, THREAD_END),
 	);
 
 	if (startIndex === -1) {
@@ -73,9 +71,7 @@ export function parseThread(text: string): string[] {
 
 	return normalized.map((linesInTweet, index) => {
 		if (linesInTweet.length === 0) {
-			throw new Error(
-				`Tweet ${index + 1} is empty. Add content between thread separators.`,
-			);
+			throw new Error(`Tweet ${index + 1} is empty. Add content between thread separators.`);
 		}
 		return linesInTweet.join("\n");
 	});
@@ -118,9 +114,7 @@ function opensFence(line: string): Fence | null {
 
 function closesFence(line: string, fence: Fence): boolean {
 	const match = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
-	return (
-		match?.[1][0] === fence.character && match[1].length >= fence.length
-	);
+	return match?.[1][0] === fence.character && match[1].length >= fence.length;
 }
 
 function trimStructuralBlankLines(lines: string[]): string[] {
@@ -136,10 +130,7 @@ function trimStructuralBlankLines(lines: string[]): string[] {
  * boundaries are preferred, while official URL entities and Unicode graphemes
  * remain indivisible. Text is normalized to NFC, matching X's counting rules.
  */
-export function splitIntoTweets(
-	text: string,
-	maxLength: number = MAX_TWEET_LENGTH,
-): string[] {
+export function splitIntoTweets(text: string, maxLength: number = MAX_TWEET_LENGTH): string[] {
 	if (!Number.isFinite(maxLength) || maxLength <= 0) {
 		throw new RangeError("Tweet length must be a positive number.");
 	}

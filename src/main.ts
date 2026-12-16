@@ -160,8 +160,7 @@ export default class NoteTweet extends Plugin {
 			this.scheduler = null;
 			return;
 		}
-		const password =
-			resolveSchedulerPassword(this.app, this.settings);
+		const password = resolveSchedulerPassword(this.app, this.settings);
 		this.scheduler = new SelfHostedScheduler(url, password);
 	}
 
@@ -286,25 +285,18 @@ export default class NoteTweet extends Plugin {
 		}
 	}
 
-	private async clientForAccount(
-		accountId: string | undefined,
-	): Promise<TwitterClient | null> {
+	private async clientForAccount(accountId: string | undefined): Promise<TwitterClient | null> {
 		if (!accountId) {
 			new Notice("NoteTweet: add an X account in settings first.");
 			return null;
 		}
 		const client = await this.connectAccount(accountId);
 		if (client.isConnected) return client;
-		new Notice(
-			"NoteTweet: that X account is not connected. Check its credentials in settings.",
-		);
+		new Notice("NoteTweet: that X account is not connected. Check its credentials in settings.");
 		return null;
 	}
 
-	private async showPosted(
-		posts: PostedTweet[],
-		client: TwitterClient,
-	): Promise<void> {
+	private async showPosted(posts: PostedTweet[], client: TwitterClient): Promise<void> {
 		if (posts.length === 0) return;
 
 		const modal = new TweetsPostedModal(this.app, posts, client);

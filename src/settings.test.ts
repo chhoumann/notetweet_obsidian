@@ -4,11 +4,7 @@ import {
 	normalizeAccountSettings,
 	type NoteTweetSettings,
 } from "./settings";
-import {
-	accountSecretId,
-	MAX_ACCOUNT_ID_LENGTH,
-	type TwitterCredentials,
-} from "./secrets";
+import { accountSecretId, MAX_ACCOUNT_ID_LENGTH, type TwitterCredentials } from "./secrets";
 
 const CREDENTIAL_FIELDS: (keyof TwitterCredentials)[] = [
 	"apiKey",
@@ -67,9 +63,7 @@ describe("normalizeAccountSettings", () => {
 
 		normalizeAccountSettings(settings);
 
-		expect(settings.accounts).toEqual([
-			{ id: "personal", name: "Personal" },
-		]);
+		expect(settings.accounts).toEqual([{ id: "personal", name: "Personal" }]);
 		expect(settings.defaultAccountId).toBe("personal");
 	});
 });

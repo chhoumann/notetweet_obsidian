@@ -45,11 +45,7 @@ async function hmacSha1Base64(key: string, message: string): Promise<string> {
 		false,
 		["sign"],
 	);
-	const signature = await crypto.subtle.sign(
-		"HMAC",
-		cryptoKey,
-		encoder.encode(message),
-	);
+	const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(message));
 	return base64FromBytes(new Uint8Array(signature));
 }
 
@@ -94,11 +90,9 @@ export async function oauth1Header(args: {
 		.map(([key, value]) => `${key}=${value}`)
 		.join("&");
 
-	const baseString = [
-		method.toUpperCase(),
-		percentEncode(url),
-		percentEncode(paramString),
-	].join("&");
+	const baseString = [method.toUpperCase(), percentEncode(url), percentEncode(paramString)].join(
+		"&",
+	);
 	const signingKey = `${percentEncode(credentials.consumerSecret)}&${percentEncode(
 		credentials.accessTokenSecret,
 	)}`;

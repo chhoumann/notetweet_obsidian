@@ -8,10 +8,7 @@
  * salt, then AES-256-CBC ciphertext, with key and IV derived by EVP_BytesToKey
  * (one MD5 iteration). Rejects when the password is wrong.
  */
-export async function decryptLegacyValue(
-	value: string,
-	password: string,
-): Promise<string> {
+export async function decryptLegacyValue(value: string, password: string): Promise<string> {
 	const raw = Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 	if (new TextDecoder().decode(raw.subarray(0, 8)) !== "Salted__")
 		throw new Error("Not a Secure Mode ciphertext");
@@ -25,13 +22,9 @@ export async function decryptLegacyValue(
 		derived.set(block, offset);
 	}
 
-	const key = await crypto.subtle.importKey(
-		"raw",
-		derived.subarray(0, 32),
-		"AES-CBC",
-		false,
-		["decrypt"],
-	);
+	const key = await crypto.subtle.importKey("raw", derived.subarray(0, 32), "AES-CBC", false, [
+		"decrypt",
+	]);
 	const plaintext = await crypto.subtle.decrypt(
 		{ name: "AES-CBC", iv: derived.subarray(32, 48) },
 		key,

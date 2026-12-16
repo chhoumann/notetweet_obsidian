@@ -39,7 +39,10 @@ import { confirmRemoval } from "./Modals/confirmRemoval";
 export class NoteTweetSettingsTab extends PluginSettingTab {
 	private readonly statusEls = new Map<string, HTMLElement>();
 
-	constructor(app: App, private readonly noteTweet: NoteTweet) {
+	constructor(
+		app: App,
+		private readonly noteTweet: NoteTweet,
+	) {
 		super(app, noteTweet);
 	}
 
@@ -94,9 +97,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 		return [
 			this.migrationGroup(),
 			this.accountsGroup(),
-			...this.noteTweet.settings.accounts.map((account) =>
-				this.accountCredentialsGroup(account),
-			),
+			...this.noteTweet.settings.accounts.map((account) => this.accountCredentialsGroup(account)),
 			this.postingGroup(),
 			this.schedulingGroup(),
 		];
@@ -188,9 +189,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 						this.statusEls.set(account.id, setting.descEl);
 						this.refreshStatus(account.id);
 						setting.addButton((button) =>
-							button
-								.setButtonText("Test")
-								.onClick(() => this.testConnection(account.id)),
+							button.setButtonText("Test").onClick(() => this.testConnection(account.id)),
 						);
 					},
 				},
@@ -270,9 +269,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 							text.inputEl.type = "password";
 							text
 								.setPlaceholder("Scheduler password")
-								.setValue(
-									resolveSchedulerPassword(this.app, this.noteTweet.settings),
-								)
+								.setValue(resolveSchedulerPassword(this.app, this.noteTweet.settings))
 								.onChange((value) => {
 									try {
 										setSchedulerPassword(this.app, this.noteTweet.settings, value);
@@ -291,9 +288,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 					visible: whenEnabled,
 					render: (setting: Setting) => {
 						setting.addButton((button) =>
-							button
-								.setButtonText("Open")
-								.onClick(() => this.openScheduledTweets()),
+							button.setButtonText("Open").onClick(() => this.openScheduledTweets()),
 						);
 					},
 				},
@@ -324,11 +319,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 		};
 	}
 
-	private refreshStatus(
-		accountId: string,
-		message = "Not checked.",
-		connected?: boolean,
-	): void {
+	private refreshStatus(accountId: string, message = "Not checked.", connected?: boolean): void {
 		const statusEl = this.statusEls.get(accountId);
 		if (!statusEl) return;
 		statusEl.setText(message);
@@ -403,11 +394,9 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 
 		let password: string | undefined;
 		if (encrypted) {
-			const entered = await InputPromptModal.prompt(
-				this.app,
-				"Enter your Secure Mode password",
-				{ password: true },
-			);
+			const entered = await InputPromptModal.prompt(this.app, "Enter your Secure Mode password", {
+				password: true,
+			});
 			if (!entered) return;
 			password = entered;
 		}
@@ -423,9 +412,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 		if (encrypted) {
 			const ok = await this.noteTweet.verifyCredentials(credentials);
 			if (!ok) {
-				log.error(
-					"Those credentials did not work. Check your password and try again.",
-				);
+				log.error("Those credentials did not work. Check your password and try again.");
 				return;
 			}
 		}

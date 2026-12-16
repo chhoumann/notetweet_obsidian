@@ -12,10 +12,7 @@ describe("analyzeTweetText", () => {
 
 	it("counts every valid URL as 23 regardless of source length", () => {
 		expect(analyzeTweetText("https://example.com").weightedLength).toBe(23);
-		expect(
-			analyzeTweetText(`https://example.com/${"path/".repeat(100)}`)
-				.weightedLength,
-		).toBe(23);
+		expect(analyzeTweetText(`https://example.com/${"path/".repeat(100)}`).weightedLength).toBe(23);
 	});
 
 	it("normalizes canonically equivalent text before counting", () => {
@@ -38,9 +35,7 @@ describe("analyzeTweetText", () => {
 
 		expect(pieces).toContain(family);
 		expect(pieces).toContain(url);
-		expect(analysis.boundaries.at(-1)?.weightedLength).toBe(
-			analysis.weightedLength,
-		);
+		expect(analysis.boundaries.at(-1)?.weightedLength).toBe(analysis.weightedLength);
 	});
 
 	it("uses Unicode-conformant boundaries around Gurmukhi virama", () => {
@@ -52,7 +47,8 @@ describe("analyzeTweetText", () => {
 
 describe("emoji and URL boundaries", () => {
 	it.each(["😶‍🌫️", "😮‍💨", "❤️‍🔥", "🫱🏾‍🫲🏼", "👩🏿‍🚀", "1️⃣", "1⃣", "🇩🇰"])(
-		"counts %s as a single two-unit emoji", (emoji) => {
+		"counts %s as a single two-unit emoji",
+		(emoji) => {
 			expect(analyzeTweetText(emoji).weightedLength).toBe(2);
 		},
 	);
@@ -66,9 +62,7 @@ describe("emoji and URL boundaries", () => {
 	});
 
 	it("keeps a prepended character attached to the start of a URL", () => {
-		expect(analyzeTweetText("\u0600x.co").boundaries).toEqual([
-			{ index: 5, weightedLength: 24 },
-		]);
+		expect(analyzeTweetText("\u0600x.co").boundaries).toEqual([{ index: 5, weightedLength: 24 }]);
 	});
 });
 
@@ -96,8 +90,7 @@ describe("v3 weighted-length parity", () => {
 		expect(analyzeTweetText(text).weightedLength).toBe(weight);
 	});
 
-	it.each(["", "\ufeff", "\ufffe", "\uffff", "界".repeat(141)])(
-		"rejects invalid text %j",
-		(text) => expect(analyzeTweetText(text).valid).toBe(false),
+	it.each(["", "\ufeff", "\ufffe", "\uffff", "界".repeat(141)])("rejects invalid text %j", (text) =>
+		expect(analyzeTweetText(text).valid).toBe(false),
 	);
 });

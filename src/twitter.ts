@@ -2,15 +2,9 @@ import type { App } from "obsidian";
 import { isVaultFile } from "./vaultFiles";
 import { log } from "./log";
 import { hasCompleteCredentials, type TwitterCredentials } from "./secrets";
-import {
-	XApiClient,
-	type HttpRequest,
-	type PostedTweet,
-	type TweetPayload,
-} from "./xApi";
+import { XApiClient, type HttpRequest, type PostedTweet, type TweetPayload } from "./xApi";
 
-const IMAGE_REGEX =
-	/!?\[\[([\w .\-/]*\.(gif|jpe?g|tiff?|png|webp|bmp))]]/i;
+const IMAGE_REGEX = /!?\[\[([\w .\-/]*\.(gif|jpe?g|tiff?|png|webp|bmp))]]/i;
 
 const MIME_BY_EXTENSION: Record<string, string> = {
 	gif: "image/gif",
@@ -76,8 +70,7 @@ export class TwitterClient {
 		} catch (error) {
 			this.client = null;
 			this.isConnected = false;
-			this.lastError =
-				error instanceof Error ? error.message : String(error);
+			this.lastError = error instanceof Error ? error.message : String(error);
 			return false;
 		}
 	}

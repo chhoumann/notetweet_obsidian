@@ -126,10 +126,7 @@ const MIGRATED_ACCOUNT_ID = "migrated-account";
  * named account. The old keys are deliberately cleared only after settings
  * metadata has been saved by the caller.
  */
-export function stageFixedSecretMigration(
-	app: App,
-	settings: NoteTweetSettings,
-): XAccount | null {
+export function stageFixedSecretMigration(app: App, settings: NoteTweetSettings): XAccount | null {
 	// A failed read must abort before any of the original keys can be cleared.
 	const read = (field: keyof TwitterCredentials) =>
 		app.secretStorage.getSecret(LEGACY_TWITTER_SECRET_IDS[field]) ?? "";
@@ -173,15 +170,9 @@ export function stripLegacyCredentials(data: LegacyCredentialData): void {
 	if (data.scheduling) delete data.scheduling.password;
 }
 
-export function resolveSchedulerPassword(
-	app: App,
-	settings: NoteTweetSettings,
-): string {
+export function resolveSchedulerPassword(app: App, settings: NoteTweetSettings): string {
 	const data = settings as unknown as LegacyCredentialData;
-	const stored = getSecret(
-		app,
-		schedulerPasswordSecretId(settings.scheduling.passwordKey),
-	);
+	const stored = getSecret(app, schedulerPasswordSecretId(settings.scheduling.passwordKey));
 	if (stored) return stored;
 	// Once a password is set for this vault on this device, even an empty one,
 	// the older sources no longer apply.

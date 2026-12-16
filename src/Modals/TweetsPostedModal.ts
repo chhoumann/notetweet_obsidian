@@ -27,9 +27,7 @@ export class TweetsPostedModal extends Modal {
 
 	onOpen(): void {
 		const { contentEl } = this;
-		this.setTitle(
-			this.posts.length > 1 ? "Your tweets are live!" : "Your tweet is live!",
-		);
+		this.setTitle(this.posts.length > 1 ? "Your tweets are live!" : "Your tweet is live!");
 
 		const list = contentEl.createDiv({ cls: "nt-posted-list" });
 		for (const post of this.posts) {

@@ -47,21 +47,21 @@ export function normalizeAccountSettings(settings: NoteTweetSettings): void {
 	const seen = new Set<string>();
 	settings.accounts = Array.isArray(settings.accounts)
 		? settings.accounts.filter((account): account is XAccount => {
-			if (
-				!account ||
-				typeof account.id !== "string" ||
-				account.id.length > MAX_ACCOUNT_ID_LENGTH ||
-				!ACCOUNT_ID.test(account.id) ||
-				typeof account.name !== "string" ||
-				account.name.trim() === "" ||
-				seen.has(account.id)
-			) {
-				return false;
-			}
-			seen.add(account.id);
-			account.name = account.name.trim();
-			return true;
-		})
+				if (
+					!account ||
+					typeof account.id !== "string" ||
+					account.id.length > MAX_ACCOUNT_ID_LENGTH ||
+					!ACCOUNT_ID.test(account.id) ||
+					typeof account.name !== "string" ||
+					account.name.trim() === "" ||
+					seen.has(account.id)
+				) {
+					return false;
+				}
+				seen.add(account.id);
+				account.name = account.name.trim();
+				return true;
+			})
 		: [];
 
 	if (!seen.has(settings.defaultAccountId)) {

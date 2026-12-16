@@ -36,15 +36,19 @@ const singleWeight = /^[\u0000-\u10ff\u2000-\u200d\u2010-\u201f\u2032-\u2037]$/u
 // Prefer the runtime's RGI emoji set. Safari before 17 has Segmenter but
 // lacks RegExp Unicode sets, so recognize the component sequences there.
 const pictograph = String.raw`\p{Extended_Pictographic}\ufe0f?\p{Emoji_Modifier}?`;
-const tokens = "unicodeSets" in RegExp.prototype
-	? new RegExp(String.raw`\p{RGI_Emoji}|[0-9#*]\u20e3|.`, "gsv")
-	: new RegExp([
-		/[0-9#*]\ufe0f?\u20e3/u.source,
-		/\p{Regional_Indicator}{2}/u.source,
-		/\u{1f3f4}[\u{e0020}-\u{e007e}]+\u{e007f}/u.source,
-		String.raw`${pictograph}(?:\u200d${pictograph})*`,
-		".",
-	].join("|"), "gsu");
+const tokens =
+	"unicodeSets" in RegExp.prototype
+		? new RegExp(String.raw`\p{RGI_Emoji}|[0-9#*]\u20e3|.`, "gsv")
+		: new RegExp(
+				[
+					/[0-9#*]\ufe0f?\u20e3/u.source,
+					/\p{Regional_Indicator}{2}/u.source,
+					/\u{1f3f4}[\u{e0020}-\u{e007e}]+\u{e007f}/u.source,
+					String.raw`${pictograph}(?:\u200d${pictograph})*`,
+					".",
+				].join("|"),
+				"gsu",
+			);
 
 function graphemeWeight(segment: string): number {
 	if (segment.length === 1) return singleWeight.test(segment) ? 1 : 2;

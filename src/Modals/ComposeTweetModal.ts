@@ -1,18 +1,8 @@
-import {
-	type App,
-	FuzzySuggestModal,
-	Modal,
-	type TFile,
-	setIcon,
-} from "obsidian";
+import { type App, FuzzySuggestModal, Modal, type TFile, setIcon } from "obsidian";
 import { deferred } from "../deferred";
 import { isVaultFile } from "../vaultFiles";
 import { log } from "../log";
-import {
-	MAX_TWEET_LENGTH,
-	splitIntoTweets,
-	type ComposeResult,
-} from "../tweet";
+import { MAX_TWEET_LENGTH, splitIntoTweets, type ComposeResult } from "../tweet";
 import { promptForDateTime } from "./DateTimePromptModal";
 import { analyzeTweetText } from "../textAnalysis";
 import type { XAccount } from "../settings";
@@ -132,10 +122,7 @@ export class ComposeTweetModal extends Modal {
 	private sending: "post" | "schedule" | null = null;
 	private result: ComposeResult | null = null;
 
-	static compose(
-		app: App,
-		options: ComposeOptions = {},
-	): Promise<ComposeResult | null> {
+	static compose(app: App, options: ComposeOptions = {}): Promise<ComposeResult | null> {
 		const { promise, resolve } = deferred<ComposeResult | null>();
 		new ComposeTweetModal(app, options, resolve).open();
 		return promise;
@@ -167,9 +154,7 @@ export class ComposeTweetModal extends Modal {
 			return;
 		}
 
-		const selected = accounts.some(
-			({ id }) => id === this.options.selectedAccountId,
-		)
+		const selected = accounts.some(({ id }) => id === this.options.selectedAccountId)
 			? this.options.selectedAccountId
 			: accounts[0].id;
 		this.selectedAccountId = selected ?? "";
@@ -190,11 +175,7 @@ export class ComposeTweetModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("nt-compose-modal");
 		this.contentEl.addClass("postTweetModal");
-		this.setTitle(
-			this.options.submitLabel === "Update"
-				? "Edit scheduled post"
-				: "Compose post",
-		);
+		this.setTitle(this.options.submitLabel === "Update" ? "Edit scheduled post" : "Compose post");
 		this.buildAccountPicker(this.contentEl);
 
 		this.thread = this.contentEl.createDiv({ cls: "nt-thread" });
@@ -229,8 +210,7 @@ export class ComposeTweetModal extends Modal {
 
 	private fillPosts(chunks: string[], first: PostRow): void {
 		for (const chunk of chunks) {
-			const target =
-				first.textarea.value.trim() === "" ? first : this.makeRow();
+			const target = first.textarea.value.trim() === "" ? first : this.makeRow();
 			target.textarea.value = chunk;
 			this.update(target);
 		}
@@ -286,9 +266,7 @@ export class ComposeTweetModal extends Modal {
 			this.refreshState();
 		});
 		textarea.addEventListener("focus", () => this.setActive(row));
-		textarea.addEventListener("keydown", (event) =>
-			this.handleKeydown(event, row),
-		);
+		textarea.addEventListener("keydown", (event) => this.handleKeydown(event, row));
 		textarea.addEventListener("paste", (event) => this.handlePaste(event, row));
 
 		attach.addEventListener("click", () => this.pickImage(row));
@@ -342,9 +320,7 @@ export class ComposeTweetModal extends Modal {
 				text: "Schedule",
 				attr: { type: "button" },
 			});
-			this.scheduleButton.addEventListener("click", () =>
-				void this.submitSchedule(),
-			);
+			this.scheduleButton.addEventListener("click", () => void this.submitSchedule());
 		}
 		this.postButton = actions.createEl("button", {
 			cls: "nt-btn nt-btn-cta",
@@ -436,19 +412,13 @@ export class ComposeTweetModal extends Modal {
 		this.statusEl.toggleClass("is-blocked", Boolean(reason));
 		const requiresAccount = this.options.submitLabel !== "Update";
 		this.postButton.disabled =
-			!ok ||
-			Boolean(this.sending) ||
-			(requiresAccount && this.selectedAccountId === "");
+			!ok || Boolean(this.sending) || (requiresAccount && this.selectedAccountId === "");
 		this.postButton.setText(
-			this.sending === "post"
-				? "Posting\u2026"
-				: (this.options.submitLabel ?? "Post"),
+			this.sending === "post" ? "Posting\u2026" : (this.options.submitLabel ?? "Post"),
 		);
 		if (this.scheduleButton) {
 			this.scheduleButton.disabled = !ok || Boolean(this.sending);
-			this.scheduleButton.setText(
-				this.sending === "schedule" ? "Scheduling\u2026" : "Schedule",
-			);
+			this.scheduleButton.setText(this.sending === "schedule" ? "Scheduling\u2026" : "Schedule");
 		}
 	}
 
@@ -466,10 +436,7 @@ export class ComposeTweetModal extends Modal {
 		const pasted = event.clipboardData?.getData("text") ?? "";
 		const start = row.textarea.selectionStart;
 		const end = row.textarea.selectionEnd;
-		const combined =
-			row.textarea.value.slice(0, start) +
-			pasted +
-			row.textarea.value.slice(end);
+		const combined = row.textarea.value.slice(0, start) + pasted + row.textarea.value.slice(end);
 		if (analyzeTweetText(combined).weightedLength <= MAX_TWEET_LENGTH) return;
 		event.preventDefault();
 		this.replaceRowWithPosts(row, splitIntoTweets(combined));
@@ -524,8 +491,7 @@ export class ComposeTweetModal extends Modal {
 
 		if (
 			(event.code === "Enter" &&
-				analyzeTweetText(row.textarea.value).weightedLength >=
-					MAX_TWEET_LENGTH &&
+				analyzeTweetText(row.textarea.value).weightedLength >= MAX_TWEET_LENGTH &&
 				this.autoSplit) ||
 			(enter && event.altKey)
 		) {
@@ -590,10 +556,7 @@ export class ComposeTweetModal extends Modal {
 
 		row.textarea.value = value.slice(0, index);
 		this.update(row);
-		const next = this.makeRow(
-			value.slice(index + BREAK_RUN.length),
-			this.rows.indexOf(row) + 1,
-		);
+		const next = this.makeRow(value.slice(index + BREAK_RUN.length), this.rows.indexOf(row) + 1);
 		this.refreshState();
 		next.textarea.focus();
 		next.textarea.setSelectionRange(0, 0);
@@ -639,10 +602,7 @@ export class ComposeTweetModal extends Modal {
 
 	private swapRows(a: number, b: number): void {
 		[this.rows[a], this.rows[b]] = [this.rows[b], this.rows[a]];
-		this.thread.insertBefore(
-			this.rows[Math.min(a, b)].el,
-			this.rows[Math.max(a, b)].el,
-		);
+		this.thread.insertBefore(this.rows[Math.min(a, b)].el, this.rows[Math.max(a, b)].el);
 		this.refreshState();
 		this.rows[b].textarea.focus();
 	}
@@ -670,9 +630,7 @@ export class ComposeTweetModal extends Modal {
 		if (
 			this.autoSplit &&
 			this.rows.some(
-				(row) =>
-					analyzeTweetText(row.textarea.value).weightedLength >
-					MAX_TWEET_LENGTH,
+				(row) => analyzeTweetText(row.textarea.value).weightedLength > MAX_TWEET_LENGTH,
 			)
 		) {
 			return { ok: false, reason: "A post is over 280 characters" };
@@ -695,17 +653,10 @@ export class ComposeTweetModal extends Modal {
 
 	private submitPost(): void {
 		const requiresAccount = this.options.submitLabel !== "Update";
-		if (
-			this.sending ||
-			!this.validate().ok ||
-			(requiresAccount && !this.selectedAccountId)
-		)
-			return;
+		if (this.sending || !this.validate().ok || (requiresAccount && !this.selectedAccountId)) return;
 		void this.submit({
 			content: this.collectContent(),
-			...(this.selectedAccountId
-				? { accountId: this.selectedAccountId }
-				: {}),
+			...(this.selectedAccountId ? { accountId: this.selectedAccountId } : {}),
 		});
 	}
 
@@ -733,8 +684,7 @@ export class ComposeTweetModal extends Modal {
 			if (!sent) {
 				// Going inert dropped focus; hand it back unless another modal took it.
 				if (activeDocument.activeElement === activeDocument.body) {
-					(this.rows.find((row) => row.el.hasClass("is-active")) ?? this.rows[0])
-						?.textarea.focus();
+					(this.rows.find((row) => row.el.hasClass("is-active")) ?? this.rows[0])?.textarea.focus();
 				}
 				return;
 			}
