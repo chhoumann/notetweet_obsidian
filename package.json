@@ -9,6 +9,7 @@
 		"typecheck": "tsc --noEmit",
 		"lint": "oxlint --deny-warnings --report-unused-disable-directives .",
 		"format": "oxfmt",
+		"format:check": "oxfmt --check",
 		"test": "vitest run --passWithNoTests",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",

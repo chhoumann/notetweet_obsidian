@@ -112,10 +112,7 @@ function processingInfoOf(json: unknown): ProcessingInfo | undefined {
 	if (!isRecord(info) || typeof info.state !== "string") return undefined;
 	return {
 		state: info.state,
-		checkAfterSecs:
-			typeof info.check_after_secs === "number"
-				? info.check_after_secs
-				: undefined,
+		checkAfterSecs: typeof info.check_after_secs === "number" ? info.check_after_secs : undefined,
 	};
 }
 
@@ -148,11 +145,7 @@ export class XApiClient {
 	async createTweet(payload: TweetPayload): Promise<PostedTweet> {
 		const json = await this.call("POST", "/2/tweets", { body: payload });
 		const data = isRecord(json) ? json.data : undefined;
-		if (
-			isRecord(data) &&
-			typeof data.id === "string" &&
-			typeof data.text === "string"
-		) {
+		if (isRecord(data) && typeof data.id === "string" && typeof data.text === "string") {
 			return { data: { id: data.id, text: data.text } };
 		}
 		throw new Error("Unexpected response from /2/tweets.");
@@ -193,9 +186,7 @@ export class XApiClient {
 		for (let offset = 0; offset < data.byteLength; offset += GIF_CHUNK_BYTES) {
 			await this.call("POST", `/2/media/upload/${id}/append`, {
 				body: {
-					media: arrayBufferToBase64(
-						data.slice(offset, offset + GIF_CHUNK_BYTES),
-					),
+					media: arrayBufferToBase64(data.slice(offset, offset + GIF_CHUNK_BYTES)),
 					segment_index: offset / GIF_CHUNK_BYTES,
 				},
 			});

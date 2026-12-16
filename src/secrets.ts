@@ -78,10 +78,7 @@ const TWITTER_CREDENTIAL_FIELDS = Object.keys(
 	ACCOUNT_SECRET_SUFFIX,
 ) as (keyof TwitterCredentials)[];
 
-export function accountSecretId(
-	accountId: string,
-	field: keyof TwitterCredentials,
-): string {
+export function accountSecretId(accountId: string, field: keyof TwitterCredentials): string {
 	return `${ACCOUNT_SECRET_PREFIX}-${accountId}-${ACCOUNT_SECRET_SUFFIX[field]}`;
 }
 
@@ -122,8 +119,8 @@ export function clearAccountCredentials(app: App, accountId: string, retained: S
 export function hasCompleteCredentials(credentials: TwitterCredentials): boolean {
 	return Boolean(
 		credentials.apiKey &&
-			credentials.apiSecret &&
-			credentials.accessToken &&
-			credentials.accessTokenSecret,
+		credentials.apiSecret &&
+		credentials.accessToken &&
+		credentials.accessTokenSecret,
 	);
 }

@@ -25,35 +25,21 @@ describe("parseThread", () => {
 	});
 
 	it("accepts CRLF newlines", () => {
-		const text = [
-			"THREAD START",
-			"first tweet",
-			"---",
-			"second tweet",
-			"THREAD END",
-		].join("\r\n");
+		const text = ["THREAD START", "first tweet", "---", "second tweet", "THREAD END"].join("\r\n");
 
 		expect(parseThread(text)).toEqual(["first tweet", "second tweet"]);
 	});
 
 	it("recognizes markers with surrounding whitespace", () => {
-		const text = [
-			"   THREAD START\t",
-			"first tweet",
-			"  THREAD END\t",
-		].join("\n");
+		const text = ["   THREAD START\t", "first tweet", "  THREAD END\t"].join("\n");
 
 		expect(parseThread(text)).toEqual(["first tweet"]);
 	});
 
 	it("recognizes a separator with surrounding whitespace", () => {
-		const text = [
-			"THREAD START",
-			"first tweet",
-			"   --- \t",
-			"second tweet",
-			"THREAD END",
-		].join("\n");
+		const text = ["THREAD START", "first tweet", "   --- \t", "second tweet", "THREAD END"].join(
+			"\n",
+		);
 
 		expect(parseThread(text)).toEqual(["first tweet", "second tweet"]);
 	});
@@ -182,9 +168,7 @@ describe("splitIntoTweets", () => {
 			expect(chunk.length).toBeLessThanOrEqual(20);
 		}
 		// No characters are dropped or duplicated while packing (separators aside).
-		expect(chunks.join("").replace(/\n/g, "")).toBe(
-			"aaaaaaaabbbbbbbbccccccccdddddddd",
-		);
+		expect(chunks.join("").replace(/\n/g, "")).toBe("aaaaaaaabbbbbbbbccccccccdddddddd");
 	});
 
 	it("splits a long line on sentence boundaries", () => {
@@ -193,11 +177,7 @@ describe("splitIntoTweets", () => {
 		const chunks = splitIntoTweets(text, 20);
 
 		// The sentence split keeps the punctuation attached to each sentence.
-		expect(chunks).toEqual([
-			"First sentence.",
-			"Second sentence.",
-			"Third sentence.",
-		]);
+		expect(chunks).toEqual(["First sentence.", "Second sentence.", "Third sentence."]);
 		for (const chunk of chunks) {
 			expect(chunk.length).toBeLessThanOrEqual(20);
 		}
@@ -240,17 +220,11 @@ describe("splitIntoTweets", () => {
 	});
 
 	it("preserves the newline separator between packed lines in continuation chunks", () => {
-		const text = ["11111", "22222", "33333", "44444", "55555", "66666"].join(
-			"\n",
-		);
+		const text = ["11111", "22222", "33333", "44444", "55555", "66666"].join("\n");
 
 		// Adjacent lines packed together keep their "\n" - they must not merge
 		// into a single run like "3333344444".
-		expect(splitIntoTweets(text, 14)).toEqual([
-			"11111\n22222",
-			"33333\n44444",
-			"55555\n66666",
-		]);
+		expect(splitIntoTweets(text, 14)).toEqual(["11111\n22222", "33333\n44444", "55555\n66666"]);
 	});
 
 	it("keeps a long URL whole and counts it as 23", () => {

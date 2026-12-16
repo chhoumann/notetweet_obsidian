@@ -58,8 +58,7 @@ describe("NoteTweet settings tab", () => {
 	test("renders the credential, posting, and scheduling groups and hides migration with clean data", async () => {
 		const { obsidian } = getContext();
 
-		const snapshot =
-			await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
+		const snapshot = await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
 
 		expect(snapshot.found).toBe(true);
 		expect(snapshot.headings).toContain("X accounts");
@@ -90,8 +89,7 @@ describe("NoteTweet settings tab", () => {
 			RELOAD_OPTIONS,
 		);
 
-		const snapshot =
-			await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
+		const snapshot = await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
 		expect(snapshot.headings).toContain("Personal");
 		expect(snapshot.headings).toContain("Work");
 		expect(snapshot.defaultOptions).toEqual({ personal: "Personal", work: "Work" });
@@ -393,10 +391,7 @@ describe("NoteTweet settings tab", () => {
 				apiSecret: "api-secret",
 				accessToken: "access-token",
 				accessTokenSecret: "access-token-secret",
-			}).map(([field, suffix]) => [
-				field,
-				`notetweet-account-migrated-account-${suffix}`,
-			]),
+			}).map(([field, suffix]) => [field, `notetweet-account-migrated-account-${suffix}`]),
 		);
 		const values = {
 			apiKey: "migration-ak",
@@ -444,14 +439,10 @@ describe("NoteTweet settings tab", () => {
 				})()`,
 			);
 
-			expect(result.accounts).toEqual([
-				{ id: "migrated-account", name: "Default" },
-			]);
+			expect(result.accounts).toEqual([{ id: "migrated-account", name: "Default" }]);
 			expect(result.defaultAccountId).toBe("migrated-account");
 			expect(result.newValues).toEqual(values);
-			expect(Object.values(result.oldValues).every((value) => value === "")).toBe(
-				true,
-			);
+			expect(Object.values(result.oldValues).every((value) => value === "")).toBe(true);
 		} finally {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {

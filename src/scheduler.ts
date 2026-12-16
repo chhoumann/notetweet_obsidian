@@ -26,9 +26,7 @@ export class SelfHostedScheduler implements Scheduler {
 			postAt: tweet.postat,
 		});
 		const when = formatDateTime(tweet.postat);
-		new Notice(
-			`Scheduled '${tweet.content[0].slice(0, 10)}...' for ${when}`,
-		);
+		new Notice(`Scheduled '${tweet.content[0].slice(0, 10)}...' for ${when}`);
 	}
 
 	async getScheduledTweets(): Promise<ScheduledTweet[]> {
@@ -58,9 +56,7 @@ export class SelfHostedScheduler implements Scheduler {
 				: {}),
 		});
 		if (response.status < 200 || response.status >= 300) {
-			throw new Error(
-				`Scheduler request to ${path} failed with status ${response.status}.`,
-			);
+			throw new Error(`Scheduler request to ${path} failed with status ${response.status}.`);
 		}
 		return response;
 	}

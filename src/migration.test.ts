@@ -74,9 +74,7 @@ describe("legacyCredentialsPresent", () => {
 	});
 
 	it("is true when only the scheduler password is set", () => {
-		expect(
-			legacyCredentialsPresent({ scheduling: { password: "pw" } }),
-		).toBe(true);
+		expect(legacyCredentialsPresent({ scheduling: { password: "pw" } })).toBe(true);
 	});
 
 	it("is false for empty data", () => {
@@ -86,9 +84,7 @@ describe("legacyCredentialsPresent", () => {
 
 describe("legacyCredentialsEncrypted", () => {
 	it("is true only when credentials are present and secureMode is on", () => {
-		expect(
-			legacyCredentialsEncrypted({ apiKey: "ak", secureMode: true }),
-		).toBe(true);
+		expect(legacyCredentialsEncrypted({ apiKey: "ak", secureMode: true })).toBe(true);
 	});
 
 	it("is false when present but secureMode is off", () => {
@@ -193,9 +189,7 @@ describe("storeCredentials", () => {
 
 		expect(store.get(accountSecretId("personal", "apiKey"))).toBe("ak");
 		expect(store.get(accountSecretId("personal", "accessToken"))).toBe("at");
-		expect(store.get(accountSecretId("personal", "accessTokenSecret"))).toBe(
-			"ats",
-		);
+		expect(store.get(accountSecretId("personal", "accessTokenSecret"))).toBe("ats");
 		expect(store.get(schedulerPasswordSecretId(PASSWORD_KEY))).toBe("sched-pw");
 		expect(store.get(accountSecretId("personal", "apiSecret"))).toBe("");
 		expect(store.has("notetweet-account-personal-undefined")).toBe(false);

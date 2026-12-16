@@ -101,4 +101,6 @@ ally allstate allfinanz alipay alibaba alfaromeo al akdn airtel airforce airbus 
 agency agakhan ag africa afl afamilycompany af aetna aero aeg ae adult ads adac ad actor active
 aco accountants accountant accenture academy ac abudhabi abogado able abc abbvie abbott abb
 abarth aarp aaa
-`.trim().split(/\s+/);
+`
+	.trim()
+	.split(/\s+/);

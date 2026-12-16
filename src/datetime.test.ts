@@ -1,13 +1,7 @@
-import {
-	formatDateTime,
-	fromDateTimeInput,
-	nextFullHour,
-	toDateTimeInput,
-} from "./datetime";
+import { formatDateTime, fromDateTimeInput, nextFullHour, toDateTimeInput } from "./datetime";
 
 // Built from local Date parts so the expectations are timezone-independent.
-const local = (...parts: [number, number, number, number, number]) =>
-	new Date(...parts).getTime();
+const local = (...parts: [number, number, number, number, number]) => new Date(...parts).getTime();
 
 describe("formatDateTime", () => {
 	it("formats a local timestamp as zero-padded DD-MM-YYYY HH:mm", () => {

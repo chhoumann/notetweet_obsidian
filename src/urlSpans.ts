@@ -41,9 +41,9 @@ function validDomain(domain: string): boolean {
 	if (/(?:^|\.)[-_]|[-_]\.|_[^.]*\.[^.]+$/.test(domain)) return false;
 	try {
 		// Check the DNS label limit after IDNA conversion.
-		return new URL(`https://${domain}`).hostname.split(".").every(
-			(part) => part.length > 0 && part.length <= 63,
-		);
+		return new URL(`https://${domain}`).hostname
+			.split(".")
+			.every((part) => part.length > 0 && part.length <= 63);
 	} catch {
 		return false;
 	}
@@ -53,7 +53,7 @@ function validDomain(domain: string): boolean {
 export function* urlSpans(text: string): Generator<{ start: number; end: number }> {
 	if (!text.includes(".")) return;
 	const pattern = new RegExp(host, "giu");
-	for (let match; (match = pattern.exec(text)); ) {
+	for (let match; (match = pattern.exec(text));) {
 		const [, protocol, explicit, bare] = match;
 		const domain = explicit ?? bare;
 		if (!validDomain(domain)) continue;
@@ -63,9 +63,7 @@ export function* urlSpans(text: string): Generator<{ start: number; end: number 
 		const start = pattern.lastIndex - link.length;
 		let end = pattern.lastIndex;
 		const rest = text.slice(end);
-		const slug = protocol && domain.toLowerCase() === "t.co"
-			? /^\/([a-z0-9]+)/i.exec(rest)
-			: null;
+		const slug = protocol && domain.toLowerCase() === "t.co" ? /^\/([a-z0-9]+)/i.exec(rest) : null;
 		if (slug) {
 			// X limits t.co short codes to 40 alphanumeric characters.
 			if (slug[1].length > 40) continue;

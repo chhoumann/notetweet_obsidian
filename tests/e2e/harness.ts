@@ -50,11 +50,7 @@ export type NoteTweetE2EContext = {
 	sandbox: SandboxApi;
 };
 
-const repoRoot = path.resolve(
-	path.dirname(fileURLToPath(import.meta.url)),
-	"..",
-	"..",
-);
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function createNoteTweetE2EHarness(testName: string) {
 	const state: HarnessState = {};
@@ -97,14 +93,10 @@ export function createNoteTweetE2EHarness(testName: string) {
 		ctx.onTestFailed(async () => {
 			if (!state.obsidian) return;
 
-			await captureFailureArtifacts(
-				{ id: ctx.task.id, name: ctx.task.name },
-				state.obsidian,
-				{
-					captureOnFailure: true,
-					plugin: state.plugin,
-				},
-			).catch((error) => {
+			await captureFailureArtifacts({ id: ctx.task.id, name: ctx.task.name }, state.obsidian, {
+				captureOnFailure: true,
+				plugin: state.plugin,
+			}).catch((error) => {
 				console.warn("NoteTweet E2E artifact capture failed", error);
 			});
 		});
@@ -132,9 +124,7 @@ export function createNoteTweetE2EHarness(testName: string) {
 			if (!state.obsidian) return undefined;
 			return clearVaultRunLockMarker(state.obsidian);
 		});
-		await runTeardown("release vault lock", errors, () =>
-			state.lock?.release(),
-		);
+		await runTeardown("release vault lock", errors, () => state.lock?.release());
 
 		if (errors.length > 0) {
 			throw errors[0];
@@ -172,16 +162,12 @@ export async function restoreNoteTweetData(
 	await waitForNoteTweetReady(obsidian);
 }
 
-export async function waitForNoteTweetReady(
-	obsidian: ObsidianClient,
-): Promise<void> {
+export async function waitForNoteTweetReady(obsidian: ObsidianClient): Promise<void> {
 	await obsidian.waitFor(
 		async () => {
 			// NoteTweet exposes no public API object, so the loaded plugin instance
 			// being present on app.plugins.plugins is the readiness signal.
-			return await obsidian.dev.evalJson<boolean>(
-				`Boolean(app.plugins.plugins.${PLUGIN_ID})`,
-			);
+			return await obsidian.dev.evalJson<boolean>(`Boolean(app.plugins.plugins.${PLUGIN_ID})`);
 		},
 		{
 			...WAIT_OPTS,
@@ -198,10 +184,7 @@ async function assertDevVaultSymlinks(vaultPath: string): Promise<void> {
 	}
 }
 
-async function assertSymlinkTarget(
-	pluginDir: string,
-	fileName: string,
-): Promise<void> {
+async function assertSymlinkTarget(pluginDir: string, fileName: string): Promise<void> {
 	const linkPath = path.join(pluginDir, fileName);
 	const expected = path.join(repoRoot, fileName);
 	let target: string;

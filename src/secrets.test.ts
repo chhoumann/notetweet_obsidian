@@ -60,15 +60,11 @@ describe("getSecret / setSecret", () => {
 
 		setSecret(app, accountSecretId("personal", "apiKey"), "secret-value");
 
-		expect(getSecret(app, accountSecretId("personal", "apiKey"))).toBe(
-			"secret-value",
-		);
+		expect(getSecret(app, accountSecretId("personal", "apiKey"))).toBe("secret-value");
 	});
 
 	it("returns an empty string for an unset id", () => {
-		expect(
-			getSecret(makeApp(), accountSecretId("personal", "apiSecret")),
-		).toBe("");
+		expect(getSecret(makeApp(), accountSecretId("personal", "apiSecret"))).toBe("");
 	});
 });
 
@@ -97,12 +93,8 @@ describe("hasCompleteCredentials", () => {
 	});
 
 	it("is false when any single field is empty", () => {
-		for (const field of Object.keys(
-			completeCredentials,
-		) as (keyof TwitterCredentials)[]) {
-			expect(
-				hasCompleteCredentials({ ...completeCredentials, [field]: "" }),
-			).toBe(false);
+		for (const field of Object.keys(completeCredentials) as (keyof TwitterCredentials)[]) {
+			expect(hasCompleteCredentials({ ...completeCredentials, [field]: "" })).toBe(false);
 		}
 	});
 });

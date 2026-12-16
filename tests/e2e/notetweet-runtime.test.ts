@@ -66,19 +66,14 @@ describe("NoteTweet runtime", () => {
 
 		await obsidian.command(`${PLUGIN_ID}:post-file-as-thread`).run();
 		await obsidian.waitFor(
-			() =>
-				obsidian.dev.evalJson<boolean>(
-					"Array.isArray(window.__notetweetE2ECapturedThread)",
-				),
+			() => obsidian.dev.evalJson<boolean>("Array.isArray(window.__notetweetE2ECapturedThread)"),
 			{
-					...WAIT_OPTS,
-					message: "Post file as thread did not reach the X posting boundary.",
+				...WAIT_OPTS,
+				message: "Post file as thread did not reach the X posting boundary.",
 			},
 		);
 
-		const thread = await obsidian.dev.evalJson<string[]>(
-			"window.__notetweetE2ECapturedThread",
-		);
+		const thread = await obsidian.dev.evalJson<string[]>("window.__notetweetE2ECapturedThread");
 		expect(thread).toEqual([
 			[
 				"When one of the horsemen entered and saw that Nero was dying, he attempted to stop the bleeding, but efforts to save Nero's life were unsuccessful. Nero's final words were \"Too late! This is fidelity!\"",
@@ -87,11 +82,9 @@ describe("NoteTweet runtime", () => {
 			].join("\n"),
 			"a stark contrast to the final words of his ancestor Augustus, but Latin makes everything seem like a great play",
 		]);
-		expect(
-			await obsidian.dev.evalJson<string>(
-				"window.__notetweetE2ECapturedAccount",
-			),
-		).toBe("parser-account");
+		expect(await obsidian.dev.evalJson<string>("window.__notetweetE2ECapturedAccount")).toBe(
+			"parser-account",
+		);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
@@ -128,34 +121,23 @@ describe("NoteTweet runtime", () => {
 
 		await obsidian.command(`${PLUGIN_ID}:post-file-as-thread`).run();
 		await obsidian.waitFor(
-			() =>
-				obsidian.dev.evalJson<boolean>(
-					"Array.isArray(window.__notetweetE2ECapturedThread)",
-				),
+			() => obsidian.dev.evalJson<boolean>("Array.isArray(window.__notetweetE2ECapturedThread)"),
 			{
-					...WAIT_OPTS,
-					message: "Indented-code thread did not reach the X posting boundary.",
+				...WAIT_OPTS,
+				message: "Indented-code thread did not reach the X posting boundary.",
 			},
 		);
 
-		const thread = await obsidian.dev.evalJson<string[]>(
-			"window.__notetweetE2ECapturedThread",
-		);
+		const thread = await obsidian.dev.evalJson<string[]>("window.__notetweetE2ECapturedThread");
 		expect(thread).toEqual([
-			[
-				"first paragraph",
-				"",
-				"    THREAD END",
-				"    ---",
-				"content after indented code",
-			].join("\n"),
+			["first paragraph", "", "    THREAD END", "    ---", "content after indented code"].join(
+				"\n",
+			),
 			"second post",
 		]);
-		expect(
-			await obsidian.dev.evalJson<string>(
-				"window.__notetweetE2ECapturedAccount",
-			),
-		).toBe("parser-account");
+		expect(await obsidian.dev.evalJson<string>("window.__notetweetE2ECapturedAccount")).toBe(
+			"parser-account",
+		);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
@@ -268,10 +250,7 @@ describe("NoteTweet runtime", () => {
 		);
 
 		await obsidian.waitFor(
-			() =>
-				obsidian.dev.evalJson<boolean>(
-					`document.querySelector(".postTweetModal") === null`,
-				),
+			() => obsidian.dev.evalJson<boolean>(`document.querySelector(".postTweetModal") === null`),
 			{ ...WAIT_OPTS, message: "Compose tweet modal did not close." },
 		);
 
@@ -285,10 +264,7 @@ describe("NoteTweet runtime", () => {
 	test("uses X-weighted counts for composer validation, paste splitting, and Enter", async () => {
 		const { obsidian } = getContext();
 		const result = await obsidian.dev.evalJson<{
-			states: Record<
-				string,
-				{ count: string; over: boolean; postDisabled: boolean }
-			>;
+			states: Record<string, { count: string; over: boolean; postDisabled: boolean }>;
 			pasteLongUrlPrevented: boolean;
 			pasteSplit: { prevented: boolean; values: string[] };
 			splitAtMention: string[];
@@ -409,14 +385,8 @@ describe("NoteTweet runtime", () => {
 		expect(result.pasteLongUrlPrevented).toBe(false);
 		expect(result.pasteSplit.prevented).toBe(true);
 		expect(result.pasteSplit.values).toHaveLength(2);
-		expect(result.pasteSplit.values[1]).toContain(
-			`https://example.com/${"a".repeat(300)}`,
-		);
-		expect(result.splitAtMention).toEqual([
-			"a".repeat(279) + "@",
-			"x.co",
-			"b".repeat(275),
-		]);
+		expect(result.pasteSplit.values[1]).toContain(`https://example.com/${"a".repeat(300)}`);
+		expect(result.splitAtMention).toEqual(["a".repeat(279) + "@", "x.co", "b".repeat(275)]);
 		expect(result.enterCjkRows).toBe(2);
 		expect(result.enterLongUrlRows).toBe(1);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -469,10 +439,7 @@ describe("NoteTweet runtime", () => {
 			`(() => { (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true })); return true; })()`,
 		);
 		await obsidian.waitFor(
-			() =>
-				obsidian.dev.evalJson<boolean>(
-					`document.querySelector(".postTweetModal") === null`,
-				),
+			() => obsidian.dev.evalJson<boolean>(`document.querySelector(".postTweetModal") === null`),
 			{ ...WAIT_OPTS, message: "Compose post modal did not close." },
 		);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -516,9 +483,7 @@ describe("NoteTweet runtime", () => {
 			);
 			await obsidian.waitFor(
 				() =>
-					obsidian.dev.evalJson<boolean>(
-						`Boolean(document.querySelector(".nt-account-select"))`,
-					),
+					obsidian.dev.evalJson<boolean>(`Boolean(document.querySelector(".nt-account-select"))`),
 				{ ...WAIT_OPTS, message: "Composer account selector did not render." },
 			);
 
@@ -787,10 +752,7 @@ describe("NoteTweet runtime", () => {
 				`(() => { document.querySelector('.postTweetModal [aria-label="Attach image"]').click(); return true; })()`,
 			);
 			await obsidian.waitFor(
-				() =>
-					obsidian.dev.evalJson<boolean>(
-						`Boolean(document.querySelector(".suggestion-item"))`,
-					),
+				() => obsidian.dev.evalJson<boolean>(`Boolean(document.querySelector(".suggestion-item"))`),
 				{ ...WAIT_OPTS, message: "Image picker did not open." },
 			);
 			await obsidian.dev.evalJson<boolean>(

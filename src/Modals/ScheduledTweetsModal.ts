@@ -9,7 +9,10 @@ import { ComposeTweetModal } from "./ComposeTweetModal";
 
 /** Lists the tweets held by the scheduler and manages them (delete/reschedule/edit). */
 export class ScheduledTweetsModal extends Modal {
-	constructor(app: App, private readonly scheduler: Scheduler) {
+	constructor(
+		app: App,
+		private readonly scheduler: Scheduler,
+	) {
 		super(app);
 	}
 
