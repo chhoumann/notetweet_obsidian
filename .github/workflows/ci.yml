@@ -28,3 +28,74 @@ jobs:
             # Unit and e2e tests typecheck against a separate tsconfig project.
             check-commands: |
                 pnpm run typecheck:e2e
+
+    e2e:
+        name: E2E (Obsidian ${{ matrix.version }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    # Minimum supported app version (manifest.json).
+                    - version: "1.13.4"
+                      sha256: ebac249f949b6894819fbb4bc5657ec8892f006cefed955d34a6c1ffe262f16b
+                    # Stable release, pinned like a dependency.
+                    - version: "1.15.1"
+                      sha256: 09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519
+        env:
+            OBSIDIAN_VERSION: ${{ matrix.version }}
+            OBSIDIAN_SHA256: ${{ matrix.sha256 }}
+        steps:
+            - name: Harden Runner
+              uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+              with:
+                  egress-policy: audit
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Use Node.js 24
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  check-latest: true
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Install Xvfb
+              run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb xauth
+            - name: Install Obsidian
+              run: |
+                  archive="$RUNNER_TEMP/obsidian.tar.gz"
+                  curl -fsSL -o "$archive" "https://github.com/obsidianmd/obsidian-releases/releases/download/v${OBSIDIAN_VERSION}/obsidian-${OBSIDIAN_VERSION}.tar.gz"
+                  echo "${OBSIDIAN_SHA256}  $archive" | sha256sum -c -
+                  tar -xzf "$archive" -C "$RUNNER_TEMP"
+                  echo "OBSIDIAN_DIR=$RUNNER_TEMP/obsidian-${OBSIDIAN_VERSION}" >> "$GITHUB_ENV"
+            - name: Build
+              run: pnpm run build
+            - name: Start Obsidian
+              run: |
+                  pnpm run --silent start:e2e-obsidian -- \
+                      --obsidian-app "$OBSIDIAN_DIR/obsidian" \
+                      --obsidian-bin "$OBSIDIAN_DIR/obsidian-cli" \
+                      --print-env > "$RUNNER_TEMP/e2e-env.sh"
+                  sed -n "s/^export \([A-Z0-9_]*\)='\(.*\)'$/\1=\2/p" "$RUNNER_TEMP/e2e-env.sh" >> "$GITHUB_ENV"
+            - name: Run E2E suite
+              # The instance's CLI socket lives under its private HOME.
+              run: HOME="$OBSIDIAN_E2E_OBSIDIAN_HOME" ./node_modules/.bin/vitest run --config vitest.e2e.config.mts
+            - name: Upload failure artifacts
+              if: failure()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: e2e-failure-artifacts-${{ matrix.version }}
+                  path: |
+                      .obsidian-e2e-artifacts/
+                      /tmp/notetweet-obsidian-e2e/*/obsidian.log
+                  if-no-files-found: ignore
+                  include-hidden-files: true
+            - name: Stop Obsidian
+              if: always()
+              run: pnpm run --silent stop:e2e-obsidian
