@@ -1,4 +1,4 @@
-import type { App } from "obsidian";
+import { App, SecretStorage } from "obsidian";
 import { decryptLegacyValue } from "./legacyCrypt";
 import {
 	assignSchedulerPasswordKey,
@@ -36,36 +36,24 @@ function vaultSettings(
 	} as NoteTweetSettings;
 }
 
-interface FakeSecretStorage {
-	getSecret(id: string): string | null;
-	setSecret(id: string, value: string): void;
-	listSecrets(): string[];
-}
-
-// Runtime secret collection: keys are written at test time and iterated back,
-// which is exactly what a Map is for.
 function makeApp(
 	initial: Record<string, string> = {},
 	// Secret storage is shared by every vault on a device; local storage is not.
-	store = new Map<string, string>(Object.entries(initial)),
+	secretStorage = new SecretStorage(),
 ): {
 	app: App;
-	store: Map<string, string>;
+	secretStorage: SecretStorage;
 } {
-	const secretStorage: FakeSecretStorage = {
-		getSecret: (id) => store.get(id) ?? null,
-		setSecret: (id, value) => {
-			store.set(id, value);
-		},
-		listSecrets: () => [...store.keys()],
-	};
+	for (const [id, value] of Object.entries(initial)) {
+		secretStorage.setSecret(id, value);
+	}
 	const local = new Map<string, unknown>();
-	const app = {
+	const app = Object.assign(new App(), {
 		secretStorage,
 		loadLocalStorage: (key: string) => local.get(key) ?? null,
 		saveLocalStorage: (key: string, value: unknown) => local.set(key, value),
-	};
-	return { app: app as unknown as App, store };
+	});
+	return { app, secretStorage };
 }
 
 describe("legacyCredentialsPresent", () => {
@@ -177,7 +165,7 @@ describe("decryptLegacyValue", () => {
 
 describe("storeCredentials", () => {
 	it("writes credentials into one account namespace", () => {
-		const { app, store } = makeApp();
+		const { app, secretStorage } = makeApp();
 
 		storeCredentials(app, vaultSettings(), "personal", {
 			apiKey: "ak",
@@ -187,12 +175,12 @@ describe("storeCredentials", () => {
 			schedulerPassword: "sched-pw",
 		});
 
-		expect(store.get(accountSecretId("personal", "apiKey"))).toBe("ak");
-		expect(store.get(accountSecretId("personal", "accessToken"))).toBe("at");
-		expect(store.get(accountSecretId("personal", "accessTokenSecret"))).toBe("ats");
-		expect(store.get(schedulerPasswordSecretId(PASSWORD_KEY))).toBe("sched-pw");
-		expect(store.get(accountSecretId("personal", "apiSecret"))).toBe("");
-		expect(store.has("notetweet-account-personal-undefined")).toBe(false);
+		expect(secretStorage.getSecret(accountSecretId("personal", "apiKey"))).toBe("ak");
+		expect(secretStorage.getSecret(accountSecretId("personal", "accessToken"))).toBe("at");
+		expect(secretStorage.getSecret(accountSecretId("personal", "accessTokenSecret"))).toBe("ats");
+		expect(secretStorage.getSecret(schedulerPasswordSecretId(PASSWORD_KEY))).toBe("sched-pw");
+		expect(secretStorage.getSecret(accountSecretId("personal", "apiSecret"))).toBe("");
+		expect(secretStorage.listSecrets()).not.toContain("notetweet-account-personal-undefined");
 	});
 });
 
@@ -246,7 +234,7 @@ describe("fixed SecretStorage migration", () => {
 	});
 
 	it("is idempotent and clears fixed secrets only when explicitly finalized", () => {
-		const { app, store } = makeApp({
+		const { app, secretStorage } = makeApp({
 			[LEGACY_TWITTER_SECRET_IDS.apiKey]: "stored-ak",
 		});
 		const settings = structuredClone(DEFAULT_SETTINGS);
@@ -254,10 +242,10 @@ describe("fixed SecretStorage migration", () => {
 		stageFixedSecretMigration(app, settings);
 		stageFixedSecretMigration(app, settings);
 		expect(settings.accounts).toHaveLength(1);
-		expect(store.get(LEGACY_TWITTER_SECRET_IDS.apiKey)).toBe("stored-ak");
+		expect(secretStorage.getSecret(LEGACY_TWITTER_SECRET_IDS.apiKey)).toBe("stored-ak");
 
 		clearFixedTwitterSecrets(app);
-		expect(store.get(LEGACY_TWITTER_SECRET_IDS.apiKey)).toBe("");
+		expect(secretStorage.getSecret(LEGACY_TWITTER_SECRET_IDS.apiKey)).toBe("");
 	});
 });
 
@@ -304,12 +292,12 @@ describe("per-vault scheduler password", () => {
 	}
 
 	it("keeps an upgraded vault's password without copying any secret", () => {
-		const { app, store } = makeApp({ [LEGACY_SCHEDULER_PASSWORD_ID]: "shared-pw" });
+		const { app, secretStorage } = makeApp({ [LEGACY_SCHEDULER_PASSWORD_ID]: "shared-pw" });
 		const settings = upgraded(app, { enabled: true, url: "https://a" });
 
 		expect(settings.scheduling.passwordKey).toMatch(/^[a-f0-9]{24}$/);
 		expect(resolveSchedulerPassword(app, settings)).toBe("shared-pw");
-		expect([...store.keys()]).toEqual([LEGACY_SCHEDULER_PASSWORD_ID]);
+		expect(secretStorage.listSecrets()).toEqual([LEGACY_SCHEDULER_PASSWORD_ID]);
 	});
 
 	it("does not hand the old shared password to a vault without a scheduler", () => {
@@ -322,7 +310,7 @@ describe("per-vault scheduler password", () => {
 
 	it("keeps each vault's password separate in shared storage", () => {
 		const a = makeApp({ [LEGACY_SCHEDULER_PASSWORD_ID]: "shared-pw" });
-		const b = makeApp({}, a.store);
+		const b = makeApp({}, a.secretStorage);
 		const vaultA = upgraded(a.app, { enabled: true, url: "https://a" });
 		const vaultB = upgraded(b.app, { enabled: true, url: "https://b" });
 

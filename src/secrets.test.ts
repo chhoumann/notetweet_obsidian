@@ -1,4 +1,4 @@
-import type { App } from "obsidian";
+import { App } from "obsidian";
 import {
 	accountSecretId,
 	getSecret,
@@ -9,22 +9,12 @@ import {
 	type TwitterCredentials,
 } from "./secrets";
 
-interface FakeSecretStorage {
-	getSecret(id: string): string | null;
-	setSecret(id: string, value: string): void;
-	listSecrets(): string[];
-}
-
 function makeApp(initial: Record<string, string> = {}): App {
-	const store = new Map<string, string>(Object.entries(initial));
-	const secretStorage: FakeSecretStorage = {
-		getSecret: (id) => store.get(id) ?? null,
-		setSecret: (id, value) => {
-			store.set(id, value);
-		},
-		listSecrets: () => [...store.keys()],
-	};
-	return { secretStorage } as unknown as App;
+	const app = new App();
+	for (const [id, value] of Object.entries(initial)) {
+		app.secretStorage.setSecret(id, value);
+	}
+	return app;
 }
 
 const completeCredentials: TwitterCredentials = {
