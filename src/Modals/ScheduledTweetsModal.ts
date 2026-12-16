@@ -1,4 +1,5 @@
-import { type App, Modal, Setting } from "obsidian";
+import { type App, Modal, SettingGroup } from "obsidian";
+import { confirmRemoval } from "./confirmRemoval";
 import { log } from "../log";
 import type { Scheduler } from "../scheduler";
 import type { ScheduledTweet } from "../tweet";
@@ -46,26 +47,33 @@ export class ScheduledTweetsModal extends Modal {
 		for (const item of tweet.content) {
 			row.createDiv({ cls: "tweetContainer" }).createEl("span", { text: item });
 		}
-		row.createEl("p", {
-			cls: "nt-scheduled-when",
-			text: `Scheduled for: ${formatDateTime(tweet.postat)}`,
-		});
-
-		new Setting(row)
-			.addButton((button) =>
-				button
-					.setButtonText("Delete")
-					.setDestructive()
-					.onClick(() => this.deleteTweet(tweet)),
+		new SettingGroup(row)
+			.addSetting((setting) =>
+				setting
+					.setName("Scheduled for")
+					.addDisplayValue((value) => value.setValue(formatDateTime(tweet.postat))),
 			)
-			.addButton((button) =>
-				button.setButtonText("Reschedule").onClick(() => this.reschedule(tweet)),
-			)
-			.addButton((button) =>
-				button
-					.setButtonText("Edit")
-					.setCta()
-					.onClick(() => this.editTweet(tweet)),
+			.addSetting((setting) =>
+				setting
+					.addButton((button) =>
+						button
+							.setButtonText("Delete")
+							.setDestructive()
+							.onClick(() =>
+								confirmRemoval(this.app, "Delete this scheduled post?", "Delete", () =>
+									this.deleteTweet(tweet),
+								),
+							),
+					)
+					.addButton((button) =>
+						button.setButtonText("Reschedule").onClick(() => this.reschedule(tweet)),
+					)
+					.addButton((button) =>
+						button
+							.setButtonText("Edit")
+							.setCta()
+							.onClick(() => this.editTweet(tweet)),
+					),
 			);
 	}
 

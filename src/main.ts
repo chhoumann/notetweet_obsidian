@@ -1,6 +1,9 @@
 import { type Editor, MarkdownView, Notice, Plugin } from "obsidian";
+import { previewNote } from "./preview";
+import { isVaultFile } from "./vaultFiles";
 import type { PostedTweet } from "./xApi";
 import {
+	createAccount,
 	DEFAULT_SETTINGS,
 	normalizeAccountSettings,
 	type NoteTweetSettings,
@@ -16,11 +19,17 @@ import {
 	clearFixedTwitterSecrets,
 	type LegacyCredentialData,
 	legacyCredentialsPresent,
+	hasTwitterCredentials,
+	legacyCredentialsEncrypted,
+	type MigratableCredentials,
+	readLegacyCredentials,
+	storeCredentials,
+	stripLegacyCredentials,
 	assignSchedulerPasswordKey,
 	resolveSchedulerPassword,
 	stageFixedSecretMigration,
 } from "./migration";
-import { getAccountCredentials, type TwitterCredentials } from "./secrets";
+import { hasSecretStorage, getAccountCredentials, type TwitterCredentials } from "./secrets";
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
@@ -35,13 +44,25 @@ export default class NoteTweet extends Plugin {
 		if (assignSchedulerPasswordKey(this.settings)) {
 			await this.saveSettings();
 		}
-		const migrated = stageFixedSecretMigration(this.app, this.settings);
-		if (migrated) {
-			await this.saveSettings();
-			clearFixedTwitterSecrets(this.app);
-			new Notice(
-				`NoteTweet: existing credentials moved to the ${migrated.name} account.`,
-			);
+		if (hasSecretStorage(this.app)) {
+			try {
+				const migrated = stageFixedSecretMigration(this.app, this.settings);
+				if (migrated) {
+					await this.saveSettings();
+					clearFixedTwitterSecrets(this.app);
+					new Notice(`NoteTweet: existing credentials moved to the ${migrated.name} account.`);
+				}
+			} catch {
+				log.error("Could not finish moving existing secrets. Reload NoteTweet to retry.");
+			}
+		}
+		const legacy = this.legacyData();
+		if (legacyCredentialsPresent(legacy)) {
+			if (legacyCredentialsEncrypted(legacy)) {
+				log.warning("Open settings to unlock and migrate your Secure Mode credentials.");
+			} else {
+				await this.migrateCredentials(await readLegacyCredentials(legacy));
+			}
 		}
 		this.refreshScheduler();
 
@@ -61,13 +82,43 @@ export default class NoteTweet extends Plugin {
 			callback: () => void this.postFileAsThread(),
 		});
 
+		this.registerCliHandler(
+			"notetweet:preview",
+			"Preview a note as X posts with weighted lengths (JSON). Never posts.",
+			{
+				path: { value: "<path>", description: "Vault Markdown path (defaults to the active note)" },
+				thread: { description: "Validate a marked thread without splitting its posts" },
+			},
+			(params) => previewNote(this.app, params),
+		);
 		this.addSettingTab(new NoteTweetSettingsTab(this.app, this));
+	}
 
-		if (legacyCredentialsPresent(this.legacyData())) {
-			new Notice(
-				"NoteTweet: open settings to move your credentials into secure storage.",
-			);
+	async migrateCredentials(credentials: MigratableCredentials): Promise<void> {
+		const settings = this.settings;
+		const account = hasTwitterCredentials(credentials)
+			? createAccount(settings.accounts.length === 0 ? "Default" : "Imported account")
+			: undefined;
+		try {
+			storeCredentials(this.app, settings, account?.id, credentials);
+			// Keep the loaded data intact until the verified copy is committed.
+			const next = { ...settings, scheduling: { ...settings.scheduling } };
+			if (account) {
+				next.accounts = [...settings.accounts, account];
+				next.defaultAccountId ||= account.id;
+			}
+			stripLegacyCredentials(next);
+			await this.saveData(next);
+			this.settings = next;
+		} catch {
+			log.error("Credentials remain in plugin data. Retry migration in settings.");
+			return;
 		}
+		new Notice(
+			account
+				? `NoteTweet: credentials moved to the ${account.name} account.`
+				: "NoteTweet: scheduler password moved to secret storage.",
+		);
 	}
 
 	async loadSettings(): Promise<void> {
@@ -91,8 +142,10 @@ export default class NoteTweet extends Plugin {
 	/** Build and verify an account-scoped client for one direct posting action. */
 	async connectAccount(accountId: string): Promise<TwitterClient> {
 		const client = new TwitterClient(this.app);
-		const exists = this.settings.accounts.some(({ id }) => id === accountId);
-		if (exists) await client.connect(getAccountCredentials(this.app, accountId));
+		const account = this.settings.accounts.find(({ id }) => id === accountId);
+		if (account) {
+			await client.connect(getAccountCredentials(this.app, accountId, account.secretIds));
+		}
 		return client;
 	}
 
@@ -190,8 +243,8 @@ export default class NoteTweet extends Plugin {
 
 	private async postFileAsThread(): Promise<void> {
 		const file = this.app.workspace.getActiveFile();
-		if (!file || file.extension !== "md") {
-			log.warning("Open a Markdown note first.");
+		if (!isVaultFile(file) || file.extension !== "md") {
+			log.warning("Open a Markdown note in this vault first.");
 			return;
 		}
 
@@ -264,7 +317,7 @@ export default class NoteTweet extends Plugin {
 
 	private async appendTweetTag(text: string): Promise<void> {
 		const file = this.app.workspace.getActiveFile();
-		if (!file) return;
+		if (!isVaultFile(file) || file.extension !== "md") return;
 		const trimmed = text.trim();
 		await this.app.vault.process(file, (data) =>
 			data.replace(trimmed, `${trimmed} ${this.settings.postTweetTag}`),

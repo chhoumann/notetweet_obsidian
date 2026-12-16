@@ -847,3 +847,102 @@ describe("NoteTweet runtime", () => {
 		expect(await sandbox.exists(unrelated), "Paste cleanup deleted an unrelated note").toBe(true);
 	});
 });
+
+test("notetweet:preview splits and validates vault text without posting or modifying the note", async () => {
+	const { obsidian, sandbox } = getContext();
+	const name = "preview note.md";
+	const path = sandbox.path(name);
+	const body = "界".repeat(140) + "🙂";
+	await sandbox.write(name, body);
+	const preview = await obsidian.execJson("notetweet:preview", { path }, { recoverable: false });
+	expect(preview).toEqual({
+		valid: true,
+		posts: [
+			{ text: "界".repeat(140), weightedLength: 280, valid: true },
+			{ text: "🙂", weightedLength: 2, valid: true },
+		],
+	});
+	expect(await sandbox.read(name)).toBe(body);
+	await sandbox.write(name, "THREAD START\nhttps://example.com/long/link\n---\n🙂\nTHREAD END");
+	expect(
+		await obsidian.execJson("notetweet:preview", { path, thread: true }, { recoverable: false }),
+	).toEqual({
+		valid: true,
+		posts: [
+			{ text: "https://example.com/long/link", weightedLength: 23, valid: true },
+			{ text: "🙂", weightedLength: 2, valid: true },
+		],
+	});
+	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+});
+
+test("shows scheduled time and requires confirmation before deleting a scheduled tweet", async () => {
+	const { obsidian } = getContext();
+	try {
+		const row = await obsidian.dev.evalJsonAsync<string>(`(async () => {
+			const p = app.plugins.plugins.notetweet;
+			p.refreshScheduler = () => {};
+			p.scheduler = {
+				getScheduledTweets: async () => p.deleted ? [] :
+					[{id:"fixture",content:["Launch notes"],postat:1800000000000}],
+				deleteScheduledTweet: async tweet => { p.deleted = tweet.id; },
+			};
+			app.setting.pluginTabs.find(t => t.id === "notetweet").openScheduledTweets();
+			await new Promise(requestAnimationFrame);
+			const row = document.querySelector(".scheduledTweet");
+			row.querySelector("button.mod-destructive").click();
+			if (p.deleted) return "deleted without confirmation";
+			const time = row.querySelector(".setting-group .setting-item-value").textContent;
+			document.querySelector(".modal-button-container button.mod-destructive").click();
+			return time;
+		})()`);
+		expect(row).toMatch(/\d{2}-\d{2}-2027 \d{2}:\d{2}/);
+		await obsidian.waitFor(
+			() =>
+				obsidian.dev.evalJson<boolean>(`app.plugins.plugins.notetweet.deleted === "fixture" &&
+				!document.querySelector(".scheduledTweet")`),
+			{ ...WAIT_OPTS, message: "Scheduled tweet was not deleted after confirmation." },
+		);
+	} finally {
+		await obsidian.dev.evalJson<boolean>(`(() => {
+			const modal = document.querySelector(".postTweetModal")?.closest(".modal");
+			modal?.querySelector(".modal-header-button, .modal-close-button")?.click();
+			return true;
+		})()`);
+	}
+	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+});
+
+test("only previews Markdown in the vault and refuses external active notes", async () => {
+	const { obsidian, sandbox } = getContext();
+	await sandbox.write("plain.txt", "Not a Markdown note");
+	const error = { error: "Choose a Markdown note in this vault." };
+	expect(
+		await obsidian.execJson(
+			"notetweet:preview",
+			{
+				path: sandbox.path("plain.txt"),
+			},
+			{ recoverable: false },
+		),
+	).toEqual(error);
+
+	// External notes are available starting in Obsidian 1.14.4.
+	if (!(await obsidian.dev.evalJson<boolean>("Boolean(app.vault.externalFileManager)"))) return;
+	const url = new URL("../../README.md", import.meta.url).href;
+	const opened = await obsidian.dev.evalJsonAsync<boolean>(`(async () => {
+		const file = app.vault.externalFileManager.getExternalFile(${JSON.stringify(url)});
+		const leaf = app.workspace.getLeaf("tab");
+		await leaf.openFile(file);
+		return app.workspace.getActiveFile() === file && !!file.getRealPath();
+	})()`);
+	try {
+		expect(opened).toBe(true);
+		expect(await obsidian.execJson("notetweet:preview", {}, { recoverable: false })).toEqual(error);
+		await obsidian.command("notetweet:post-file-as-thread").run();
+		await obsidian.waitForNotice("NoteTweet: Open a Markdown note in this vault first.");
+	} finally {
+		await obsidian.dev.evalJson<boolean>("(app.workspace.activeLeaf.detach(), true)");
+	}
+	expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+});

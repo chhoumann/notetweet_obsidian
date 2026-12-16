@@ -119,40 +119,174 @@ describe("NoteTweet settings tab", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
-	test("reveals the migration group only after legacy plaintext credentials are seeded", async () => {
+	test("links a native secret by ID and keeps it when removing the account", async () => {
 		const { obsidian, plugin } = getContext();
-
-		// Seed the legacy credential shape into the persisted data file and reload
-		// so the tab reads it back. The patch snapshots data.json once, and
-		// afterEach's restoreNoteTweetData reverts it for the next test.
-		await plugin.updateDataAndReload<NoteTweetLegacyData>(
+		await plugin.updateDataAndReload(
 			() => ({
-				apiKey: "ak",
-				apiSecret: "as",
-				accessToken: "at",
-				accessTokenSecret: "ats",
-				postTweetTag: "",
-				autoSplitTweets: true,
-				scheduling: { enabled: false, url: "" },
+				accounts: [{ id: "personal", name: "Personal" }],
+				defaultAccountId: "personal",
 			}),
 			RELOAD_OPTIONS,
 		);
-		await waitForNoteTweetReady(obsidian);
+		try {
+			const controls = await obsidian.dev.evalJson<string[]>(`(() => {
+				app.secretStorage.setSecret("nt-test-shared", "fixture-shared-value");
+				app.setting.open();
+				app.setting.openTabById("notetweet");
+				const labels = ["API key", "API secret", "Access token", "Access token secret"];
+				const rows = [...document.querySelectorAll(".setting-item")].filter(
+					el => labels.includes(el.querySelector(".setting-item-name")?.textContent));
+				const buttons = rows.map(row => row.querySelector("button"));
+				const names = buttons.map(button => button.textContent);
+				buttons[0].click();
+				[...document.querySelectorAll(".suggestion-secret-key")]
+					.find(el => el.textContent.startsWith("nt-test-shared")).click();
+				document.querySelector(".mod-secret button.mod-cta").click();
+				return names;
+			})()`);
+			expect(controls).toEqual(["Link...", "Link...", "Link...", "Link..."]);
+			await obsidian.waitFor(
+				() =>
+					obsidian.dev.evalJsonAsync<boolean>(`(async () => {
+					const data = await app.plugins.plugins.notetweet.loadData();
+					return data.accounts[0].secretIds?.apiKey === "nt-test-shared" &&
+						!JSON.stringify(data).includes("fixture-shared-value");
+				})()`),
+				{ ...WAIT_OPTS, message: "Secret picker did not persist just the key ID." },
+			);
+			const removal = await obsidian.dev.evalJson<string>(`(() => {
+				const remove = [...document.querySelectorAll("button")].find(el => el.textContent === "Remove");
+				remove.click();
+				document.querySelector(".modal-button-container .mod-cancel").click();
+				if (!app.plugins.plugins.notetweet.settings.accounts.length) return "removed on cancel";
+				remove.click();
+				const modal = [...document.querySelectorAll(".modal")].at(-1);
+				const title = modal.querySelector(".modal-title").textContent;
+				modal.querySelector("button.mod-destructive").click();
+				return title;
+			})()`);
+			expect(removal).toBe('Remove the X account "Personal"?');
+			await obsidian.waitFor(
+				() =>
+					obsidian.dev.evalJsonAsync<boolean>(`(async () =>
+					(await app.plugins.plugins.notetweet.loadData()).accounts.length === 0)()`),
+				{ ...WAIT_OPTS, message: "Confirmed account removal did not persist." },
+			);
+			expect(
+				await obsidian.dev.evalJson<string>('app.secretStorage.getSecret("nt-test-shared")'),
+			).toBe("fixture-shared-value");
+		} finally {
+			await obsidian.dev.evalJson<boolean>(`(() => {
+				app.setting.close();
+				app.secretStorage.setSecret("nt-test-shared", "");
+				return true;
+			})()`);
+		}
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
 
-		await obsidian.waitFor(
-			async () =>
-				(await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT))
-					.migrationVisible,
-			{
-				...WAIT_OPTS,
-				message:
-					"Migration group did not become visible after seeding legacy credentials.",
-			},
+	const credentials = {
+		apiKey: "fixture-key",
+		apiSecret: "fixture-secret",
+		accessToken: "fixture-token",
+		accessTokenSecret: "fixture-token-secret",
+	};
+	const legacy: NoteTweetLegacyData = {
+		...credentials,
+		postTweetTag: "#posted",
+		autoSplitTweets: false,
+		scheduling: { enabled: false, url: "" },
+	};
+
+	test("automatically moves plaintext into four secrets and signs with them after reload", async () => {
+		const { obsidian, plugin } = getContext();
+		await plugin.updateDataAndReload(() => legacy, RELOAD_OPTIONS);
+		const data = await obsidian.dev.evalJsonAsync<Record<string, unknown>>(
+			"app.plugins.plugins.notetweet.loadData()",
 		);
+		expect(data, "plaintext API key survived an automatic import").not.toHaveProperty("apiKey");
+		for (const [field, value] of Object.entries(credentials)) {
+			expect(data).not.toHaveProperty(field);
+			expect(JSON.stringify(data)).not.toContain(value);
+		}
+		expect(data).toMatchObject({ postTweetTag: "#posted", autoSplitTweets: false });
+		expect(data.accounts).toEqual([{ id: expect.any(String), name: "Default" }]);
+		await plugin.reload(RELOAD_OPTIONS);
+		// Intercept only the HTTP transport. The plugin resolves the account and
+		// the real X client signs a /users/me request with the stored secrets.
+		const result = await obsidian.dev.evalJsonAsync<{
+			values: string[];
+			accounts: number;
+			connected: boolean;
+			keys: Record<string, string>;
+			header: string;
+		}>(`(async () => {
+			const p = app.plugins.plugins.notetweet;
+			const id = p.settings.defaultAccountId;
+			const ids = ["api-key","api-secret","access-token","access-token-secret"]
+				.map(suffix => "notetweet-account-" + id + "-" + suffix);
+			const proto = Object.getPrototypeOf(await p.connectAccount(""));
+			const connect = proto.connect;
+			let header;
+			proto.connect = function(credentials) {
+				this.request = async req => {
+					if (req.url === "https://api.x.com/2/users/me") header = req.headers.Authorization;
+					return {status:200,json:{data:{id:"1",name:"Test",username:"test"}}};
+				};
+				return connect.call(this, credentials);
+			};
+			try {
+				const client = await p.connectAccount(id);
+				return { values: ids.map(key => app.secretStorage.getSecret(key)),
+					accounts:p.settings.accounts.length, connected:client.isConnected,
+					keys:client.client?.credentials, header };
+			} finally {
+				proto.connect = connect;
+				for (const key of ids) app.secretStorage.setSecret(key, "");
+			}
+		})()`);
+		expect(result.values).toEqual(Object.values(credentials));
+		expect(result.accounts).toBe(1);
+		expect(result.connected).toBe(true);
+		expect(result.keys).toEqual({
+			consumerKey: credentials.apiKey,
+			consumerSecret: credentials.apiSecret,
+			accessToken: credentials.accessToken,
+			accessTokenSecret: credentials.accessTokenSecret,
+		});
+		expect(result.header).toContain('oauth_consumer_key="fixture-key"');
+		expect(result.header).toContain('oauth_token="fixture-token"');
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
 
-		const snapshot =
-			await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
-		expect(snapshot.migrationVisible).toBe(true);
+	test("keeps plaintext on disk when Secret Storage silently drops a write, including manual retry", async () => {
+		const { obsidian, plugin } = getContext();
+		try {
+			await obsidian.dev.evalJson<boolean>(`(() => {
+				const s = app.secretStorage;
+				window.__ntSetSecret = s.setSecret;
+				s.setSecret = () => {};
+				return true;
+			})()`);
+			await plugin.updateDataAndReload(() => legacy, RELOAD_OPTIONS);
+			const snapshot = await obsidian.dev.evalJson<SettingsSnapshot>(SETTINGS_SNAPSHOT);
+			expect(snapshot.migrationVisible).toBe(true);
+			const data = await obsidian.dev.evalJsonAsync<unknown>(`(async () => {
+				await app.setting.pluginTabs.find(t => t.id === "notetweet").migrate();
+				return app.plugins.plugins.notetweet.loadData();
+			})()`);
+			expect(data, "a dropped write destroyed the legacy credentials").toMatchObject({
+				...credentials,
+				accounts: [],
+			});
+		} finally {
+			await obsidian.dev.evalJson<boolean>(`(() => {
+				app.secretStorage.setSecret = window.__ntSetSecret;
+				delete window.__ntSetSecret;
+				return true;
+			})()`);
+		}
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
 	// Secure Mode ciphertexts of "ak", "as", "at" and "ats", encrypted with

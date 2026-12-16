@@ -1,4 +1,5 @@
 import type { App } from "obsidian";
+import { isVaultFile } from "./vaultFiles";
 import { log } from "./log";
 import { hasCompleteCredentials, type TwitterCredentials } from "./secrets";
 import {
@@ -140,7 +141,7 @@ export class TwitterClient {
 			body = body.replace(IMAGE_REGEX, "").trim();
 
 			const file = this.app.metadataCache.getFirstLinkpathDest(fileName, "");
-			if (!file) {
+			if (!isVaultFile(file)) {
 				log.warning(`Could not find image '${fileName}' in the vault.`);
 				continue;
 			}

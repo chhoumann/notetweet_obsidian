@@ -6,6 +6,7 @@ import {
 	setIcon,
 } from "obsidian";
 import { deferred } from "../deferred";
+import { isVaultFile } from "../vaultFiles";
 import { log } from "../log";
 import {
 	MAX_TWEET_LENGTH,
@@ -360,6 +361,7 @@ export class ComposeTweetModal extends Modal {
 		}
 		const images = this.app.vault
 			.getFiles()
+			.filter(isVaultFile)
 			.filter((file) => IMAGE_EXTENSIONS[file.extension.toLowerCase()] === true)
 			.filter((file) => !row.attachments.includes(file));
 		if (images.length === 0) {

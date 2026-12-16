@@ -2,6 +2,7 @@ import type { App } from "obsidian";
 import {
 	LEGACY_SCHEDULER_PASSWORD_ID,
 	LEGACY_TWITTER_SECRET_IDS,
+	accountSecretId,
 	getSecret,
 	schedulerPasswordSecretId,
 	setAccountCredentials,
@@ -31,18 +32,16 @@ export interface MigratableCredentials extends TwitterCredentials {
 	schedulerPassword: string;
 }
 
+export function hasTwitterCredentials(data: Partial<TwitterCredentials>): boolean {
+	return Boolean(data.apiKey || data.apiSecret || data.accessToken || data.accessTokenSecret);
+}
+
 export function legacyCredentialsPresent(data: LegacyCredentialData): boolean {
-	return Boolean(
-		data.apiKey ||
-			data.apiSecret ||
-			data.accessToken ||
-			data.accessTokenSecret ||
-			data.scheduling?.password,
-	);
+	return hasTwitterCredentials(data) || Boolean(data.scheduling?.password);
 }
 
 export function legacyCredentialsEncrypted(data: LegacyCredentialData): boolean {
-	return legacyCredentialsPresent(data) && Boolean(data.secureMode);
+	return hasTwitterCredentials(data) && Boolean(data.secureMode);
 }
 
 /**
@@ -78,10 +77,10 @@ export async function readLegacyCredentials(
 export function storeCredentials(
 	app: App,
 	settings: NoteTweetSettings,
-	accountId: string,
+	accountId: string | undefined,
 	credentials: MigratableCredentials,
 ): void {
-	setAccountCredentials(app, accountId, credentials);
+	if (accountId) setAccountCredentials(app, accountId, credentials);
 	// A password already set for this vault here is newer than the legacy one.
 	if (credentials.schedulerPassword && !app.loadLocalStorage(passwordSetHere(settings)))
 		setSchedulerPassword(app, settings, credentials.schedulerPassword);
@@ -131,31 +130,30 @@ export function stageFixedSecretMigration(
 	app: App,
 	settings: NoteTweetSettings,
 ): XAccount | null {
+	// A failed read must abort before any of the original keys can be cleared.
+	const read = (field: keyof TwitterCredentials) =>
+		app.secretStorage.getSecret(LEGACY_TWITTER_SECRET_IDS[field]) ?? "";
 	const credentials: TwitterCredentials = {
-		apiKey: getSecret(app, LEGACY_TWITTER_SECRET_IDS.apiKey),
-		apiSecret: getSecret(app, LEGACY_TWITTER_SECRET_IDS.apiSecret),
-		accessToken: getSecret(app, LEGACY_TWITTER_SECRET_IDS.accessToken),
-		accessTokenSecret: getSecret(
-			app,
-			LEGACY_TWITTER_SECRET_IDS.accessTokenSecret,
-		),
+		apiKey: read("apiKey"),
+		apiSecret: read("apiSecret"),
+		accessToken: read("accessToken"),
+		accessTokenSecret: read("accessTokenSecret"),
 	};
 	if (!Object.values(credentials).some(Boolean)) return null;
 
-	let account = settings.accounts.find(
-		(candidate) => candidate.id === MIGRATED_ACCOUNT_ID,
-	);
-	if (!account) {
-		account = {
-			id: MIGRATED_ACCOUNT_ID,
-			name: settings.accounts.length === 0 ? "Default" : "Imported account",
-		};
-		settings.accounts.push(account);
+	const existing = settings.accounts.find((candidate) => candidate.id === MIGRATED_ACCOUNT_ID);
+	const account = existing ?? {
+		id: MIGRATED_ACCOUNT_ID,
+		name: settings.accounts.length === 0 ? "Default" : "Imported account",
+	};
+	// A previous attempt may already have cleared part of the old key set.
+	for (const field of Object.keys(credentials) as (keyof TwitterCredentials)[]) {
+		if (credentials[field]) setSecret(app, accountSecretId(account.id, field), credentials[field]);
 	}
+	if (!existing) settings.accounts.push(account);
 	if (!settings.accounts.some(({ id }) => id === settings.defaultAccountId)) {
 		settings.defaultAccountId = account.id;
 	}
-	setAccountCredentials(app, account.id, credentials);
 	return account;
 }
 
