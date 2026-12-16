@@ -1,5 +1,5 @@
 import { App } from "obsidian";
-import { Notice } from "../tests/obsidian";
+import { Notice, TExternalFile, type App as StubApp } from "../tests/obsidian";
 import { ComposeTweetModal, type ComposeOptions } from "./Modals/ComposeTweetModal";
 import NoteTweet from "./main";
 import { ThreadPostError, type TwitterClient } from "./twitter";
@@ -18,7 +18,12 @@ vi.mock("./Modals/TweetsPostedModal", () => ({
 		waitForClose = new Promise(() => {});
 	},
 }));
-vi.mock("./settingsTab", () => ({ NoteTweetSettingsTab: class {} }));
+vi.mock("./settingsTab", () => ({
+	NoteTweetSettingsTab: class {
+		update() {}
+		hide() {}
+	},
+}));
 
 const compose = vi.mocked(ComposeTweetModal.compose);
 const tweet = (id: string) => ({ data: { id, text: id } }) as PostedTweet;
@@ -32,7 +37,6 @@ async function composerSend(
 		saveLocalStorage: () => {},
 	});
 	const plugin = new NoteTweet(app, { id: "notetweet" } as never);
-	plugin.registerCliHandler = vi.fn();
 	const commands = new Map<string, () => void>();
 	vi.spyOn(plugin, "addCommand").mockImplementation((command) => {
 		if (command.callback) commands.set(command.id, command.callback);
@@ -120,19 +124,11 @@ describe("plaintext credential migration on load", () => {
 	};
 
 	function setup() {
-		const secrets = new Map<string, string>();
 		const app = Object.assign(new App(), {
 			loadLocalStorage: () => null,
 			saveLocalStorage: () => {},
-			secretStorage: {
-				getSecret: (id: string) => secrets.get(id) ?? null,
-				setSecret: (id: string, value: string) => {
-					secrets.set(id, value);
-				},
-			},
 		});
 		const plugin = new NoteTweet(app, { id: "notetweet" } as never);
-		plugin.registerCliHandler = vi.fn();
 		vi.spyOn(plugin, "loadData").mockResolvedValue({
 			...credentials,
 			accounts: [{ id: "work", name: "Work" }],
@@ -140,18 +136,20 @@ describe("plaintext credential migration on load", () => {
 			scheduling: { password: "scheduler" },
 		});
 		const save = vi.spyOn(plugin, "saveData").mockResolvedValue();
-		return { app, plugin, save, secrets };
+		return { app, plugin, save };
 	}
 
 	it("strips only verified values and connects the new account without replacing the default", async () => {
-		const { plugin, save, secrets } = setup();
+		const { app, plugin, save } = setup();
 		await plugin.onload();
 		const data = save.mock.lastCall?.[0];
 		expect(data, "plaintext credentials survived plugin load").not.toHaveProperty("apiKey");
 		expect(data.scheduling).not.toHaveProperty("password");
 		expect(data.defaultAccountId).toBe("work");
 		expect(data.accounts).toHaveLength(2);
-		expect([...secrets.values()]).toContain("scheduler");
+		expect(app.secretStorage.listSecrets().map((id) => app.secretStorage.getSecret(id))).toContain(
+			"scheduler",
+		);
 		const { TwitterClient } = await import("./twitter");
 		const connect = vi.spyOn(TwitterClient.prototype, "connect").mockResolvedValue(true);
 		try {
@@ -165,17 +163,15 @@ describe("plaintext credential migration on load", () => {
 	it.each(["unavailable", "locked", "throw", "read", "wrong value", "scheduler", "save"])(
 		"retains the original data on failure (%s)",
 		async (failure) => {
-			const { plugin, app, save, secrets } = setup();
+			const { plugin, app, save } = setup();
 			if (failure === "save") {
 				save.mockResolvedValueOnce().mockRejectedValueOnce(new Error("disk full"));
-			}
-			if (failure === "read") {
-				app.secretStorage.getSecret = (id) => {
+			} else if (failure === "read") {
+				vi.spyOn(app.secretStorage, "getSecret").mockImplementation((id) => {
 					if (id.startsWith("notetweet-account-")) throw new Error("locked");
 					return null;
-				};
-			}
-			if (failure === "unavailable") {
+				});
+			} else if (failure === "unavailable") {
 				Reflect.deleteProperty(app, "secretStorage");
 			} else if (failure === "locked") {
 				Object.defineProperty(app, "secretStorage", {
@@ -184,12 +180,13 @@ describe("plaintext credential migration on load", () => {
 					},
 				});
 			} else {
-				app.secretStorage.setSecret = (id, value) => {
+				const setSecret = app.secretStorage.setSecret.bind(app.secretStorage);
+				vi.spyOn(app.secretStorage, "setSecret").mockImplementation((id, value) => {
 					if (id.endsWith("api-secret") && failure === "throw") throw new Error("locked");
 					if (id.endsWith("access-token-secret") && failure === "wrong value") value = "truncated";
 					if (id.endsWith("password") && failure === "scheduler") return;
-					secrets.set(id, value);
-				};
+					setSecret(id, value);
+				});
 			}
 			await plugin.onload();
 			await plugin.saveSettings();
@@ -206,24 +203,15 @@ describe("notetweet:preview", () => {
 	it("reads the active note, splits at the weighted limit and validates marked posts", async () => {
 		const app = new App();
 		const content = "界".repeat(141);
-		const note = { extension: "md" };
-		Object.assign(app, {
-			workspace: { getActiveFile: () => note },
-			vault: {
-				read: vi
-					.fn()
-					.mockResolvedValueOnce(content)
-					.mockResolvedValueOnce(`THREAD START\n${content}\nTHREAD END`)
-					.mockResolvedValueOnce("THREAD START\nunfinished"),
-				getFileByPath: () => null,
-			},
-		});
+		const note = await app.vault.create("note.md", content);
+		const activeFile = vi.spyOn(app.workspace, "getActiveFile").mockReturnValue(note);
+		const read = vi.spyOn(app.vault, "read");
 		const plugin = new NoteTweet(app, { id: "notetweet" } as never);
-		const register = vi.fn<typeof plugin.registerCliHandler>();
-		plugin.registerCliHandler = register;
 		await plugin.onload();
-		const [command, , , preview] = register.mock.calls[0];
-		expect(command).toBe("notetweet:preview");
+		const registered = (app as unknown as StubApp).cliHandlers.get("notetweet:preview");
+		expect(registered).toBeDefined();
+		const preview = registered!.handler;
+
 		expect(JSON.parse(await preview({}))).toEqual({
 			valid: true,
 			posts: [
@@ -231,12 +219,22 @@ describe("notetweet:preview", () => {
 				{ text: "界", weightedLength: 2, valid: true },
 			],
 		});
+
+		await app.vault.modify(note, `THREAD START\n${content}\nTHREAD END`);
 		expect(JSON.parse(await preview({ thread: "true" }))).toEqual({
 			valid: false,
 			posts: [{ text: content, weightedLength: 282, valid: false }],
 		});
+
+		await app.vault.modify(note, "THREAD START\nunfinished");
 		expect(JSON.parse(await preview({ thread: "true" })).error).toContain("THREAD END");
 		expect(JSON.parse(await preview({ path: "missing.md" })).error).toContain("Markdown");
-		expect(app.vault.read).toHaveBeenCalledTimes(3);
+
+		activeFile.mockReturnValue(new TExternalFile("outside.md", "/tmp/outside.md") as never);
+		expect(JSON.parse(await preview({})).error).toContain("Markdown");
+		expect(read).toHaveBeenCalledTimes(3);
+
+		plugin.unload();
+		expect((app as unknown as StubApp).cliHandlers.has("notetweet:preview")).toBe(false);
 	});
 });
