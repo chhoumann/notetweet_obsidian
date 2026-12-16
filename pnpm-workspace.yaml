@@ -8,5 +8,5 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - obsidian-e2e
-  - obsidian-policy@0.1.0
+  - obsidian-policy@0.2.0
   - obsidian-test-kit

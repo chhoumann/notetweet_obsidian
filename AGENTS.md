@@ -47,7 +47,7 @@ release asset.
 
 - `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
 - `pnpm run build`: typecheck, then production esbuild bundle (`main.js`).
-- `pnpm run lint`: Oxlint with the seven `obsidian-policy` rules enabled in
+- `pnpm run lint`: Oxlint with all nineteen `obsidian-policy` rules enabled in
   `.oxlintrc.json`. `tests/lint.test.ts` exercises them on valid and invalid files.
 - `pnpm run format <paths>`: format the files you touched with Oxfmt. Add
   `--check` to verify formatting without writing.
