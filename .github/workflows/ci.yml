@@ -27,6 +27,7 @@ jobs:
             lint-command: pnpm run lint
             # Unit and e2e tests typecheck against a separate tsconfig project.
             check-commands: |
+                pnpm run format:check
                 pnpm run typecheck:e2e
 
     e2e:
