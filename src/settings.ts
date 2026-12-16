@@ -1,8 +1,10 @@
-import { MAX_ACCOUNT_ID_LENGTH } from "./secrets";
+import { MAX_ACCOUNT_ID_LENGTH, type SecretIds } from "./secrets";
 
 export interface XAccount {
 	id: string;
 	name: string;
+	/** Selected key names only. An explicit empty key disconnects a field. */
+	secretIds?: SecretIds;
 }
 
 export interface NoteTweetSettings {

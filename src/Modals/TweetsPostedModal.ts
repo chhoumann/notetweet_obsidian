@@ -1,4 +1,5 @@
 import { type App, Modal, Notice, Setting } from "obsidian";
+import { confirmRemoval } from "./confirmRemoval";
 import { deferred } from "../deferred";
 import type { PostedTweet } from "../xApi";
 import type { TwitterClient } from "../twitter";
@@ -44,7 +45,16 @@ export class TweetsPostedModal extends Modal {
 				button
 					.setButtonText("Delete")
 					.setDestructive()
-					.onClick(() => this.deletePosted()),
+					.onClick(() =>
+						confirmRemoval(
+							this.app,
+							this.posts.length === 1
+								? "Delete this tweet from X?"
+								: `Delete all ${this.posts.length} tweets from X?`,
+							"Delete",
+							() => this.deletePosted(),
+						),
+					),
 			)
 			.addButton((button) =>
 				button

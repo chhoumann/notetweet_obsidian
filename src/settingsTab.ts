@@ -2,6 +2,7 @@ import {
 	type App,
 	Notice,
 	PluginSettingTab,
+	SecretComponent,
 	type Setting,
 	type SettingDefinition,
 	type SettingDefinitionGroup,
@@ -10,40 +11,33 @@ import {
 import type NoteTweet from "./main";
 import { log } from "./log";
 import {
-	type SecretId,
 	accountSecretId,
 	clearAccountCredentials,
 	getSecret,
 	hasSecretStorage,
-	setSecret,
 	type TwitterCredentials,
 } from "./secrets";
 import {
-	type LegacyCredentialData,
 	legacyCredentialsEncrypted,
 	legacyCredentialsPresent,
 	readLegacyCredentials,
 	resolveSchedulerPassword,
 	setSchedulerPassword,
-	stripLegacyCredentials,
-	storeCredentials,
 } from "./migration";
 import { InputPromptModal } from "./Modals/InputPromptModal";
 import { ScheduledTweetsModal } from "./Modals/ScheduledTweetsModal";
 import { createAccount, type XAccount } from "./settings";
-
-const RECONNECT_DELAY_MS = 800;
+import { confirmRemoval } from "./Modals/confirmRemoval";
 
 /**
  * Declarative settings tab (Obsidian 1.13 API). Non-secret settings are plain
  * `control` definitions round-tripped through {@link getControlValue} /
- * {@link setControlValue}; credentials use masked `render` rows backed by
+ * {@link setControlValue}; credentials use native secret pickers backed by
  * SecretStorage; a migration group appears only while legacy credentials linger
  * in the plugin's data file.
  */
 export class NoteTweetSettingsTab extends PluginSettingTab {
 	private readonly statusEls = new Map<string, HTMLElement>();
-	private reconnectTimer: number | null = null;
 
 	constructor(app: App, private readonly noteTweet: NoteTweet) {
 		super(app, noteTweet);
@@ -113,11 +107,11 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 			type: "group",
 			heading: "Migrate credentials",
 			visible: () =>
-				legacyCredentialsPresent(this.legacyData()) && hasSecretStorage(this.app),
+				legacyCredentialsPresent(this.noteTweet.legacyData()) && hasSecretStorage(this.app),
 			items: [
 				{
-					name: "Move credentials to secure storage",
-					desc: "Your Twitter credentials are still stored in this vault's plugin data. Move them into Obsidian's encrypted secret storage.",
+					name: "Move credentials to Secret Storage",
+					desc: "Your credentials are still in this vault's plugin data. Move them to Obsidian Secret Storage.",
 					render: (setting: Setting) => {
 						setting.addButton((button) =>
 							button
@@ -138,7 +132,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 			items: [
 				{
 					name: "Secret storage unavailable",
-					desc: "This version of Obsidian does not support secret storage, so credentials cannot be stored securely. Update Obsidian to use NoteTweet.",
+					desc: "Check Obsidian's keychain settings, then reload NoteTweet.",
 					visible: () => !hasSecretStorage(this.app),
 				},
 				{
@@ -200,43 +194,26 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 						);
 					},
 				},
-				this.accountSecretRow(
-					account.id,
-					"API key",
-					"apiKey",
-					"Enter your API key",
-					"Your app's API Key (also called the Consumer Key), from Keys and tokens in the X developer portal.",
-				),
-				this.accountSecretRow(
-					account.id,
-					"API secret",
-					"apiSecret",
-					"Enter your API secret",
-					"Your app's API Key Secret (the Consumer Secret).",
-				),
-				this.accountSecretRow(
-					account.id,
-					"Access token",
-					"accessToken",
-					"Enter your access token",
-					"Generate under Keys and tokens -> Access Token and Secret (requires Read and Write user authentication).",
-				),
-				this.accountSecretRow(
-					account.id,
-					"Access token secret",
-					"accessTokenSecret",
-					"Enter your access token secret",
-					"The Access Token Secret shown when you generate the access token.",
-				),
+				this.accountSecretRow(account, "API key", "apiKey"),
+				this.accountSecretRow(account, "API secret", "apiSecret"),
+				this.accountSecretRow(account, "Access token", "accessToken"),
+				this.accountSecretRow(account, "Access token secret", "accessTokenSecret"),
 				{
 					name: "Remove account",
-					desc: "Remove this account and clear its credentials from Secret Storage.",
+					desc: "Clear unused NoteTweet keys. Secrets you linked stay in Secret Storage.",
 					render: (setting: Setting) => {
 						setting.addButton((button) =>
 							button
 								.setButtonText("Remove")
 								.setDestructive()
-								.onClick(() => this.removeAccount(account)),
+								.onClick(() =>
+									confirmRemoval(
+										this.app,
+										`Remove the X account "${account.name}"?`,
+										"Remove",
+										() => this.removeAccount(account),
+									),
+								),
 						);
 					},
 				},
@@ -297,7 +274,12 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 									resolveSchedulerPassword(this.app, this.noteTweet.settings),
 								)
 								.onChange((value) => {
-									setSchedulerPassword(this.app, this.noteTweet.settings, value);
+									try {
+										setSchedulerPassword(this.app, this.noteTweet.settings, value);
+									} catch {
+										log.error("Could not save the scheduler password.");
+										return;
+									}
 									this.noteTweet.refreshScheduler();
 								});
 						});
@@ -320,45 +302,26 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 	}
 
 	private accountSecretRow(
-		accountId: string,
+		account: XAccount,
 		name: string,
 		field: keyof TwitterCredentials,
-		placeholder: string,
-		desc?: string,
 	): SettingDefinition {
 		return {
 			name,
-			...(desc ? { desc } : {}),
-			render: (setting: Setting) =>
-				this.renderSecretInput(
-					setting,
-					accountSecretId(accountId, field),
-					placeholder,
-					() => this.scheduleReconnect(accountId),
-				),
+			visible: () => hasSecretStorage(this.app),
+			render: (setting) => {
+				const id = accountSecretId(account.id, field);
+				const selected = account.secretIds?.[field] ?? (getSecret(this.app, id) ? id : "");
+				new SecretComponent(this.app, setting.controlEl)
+					.setValue(selected)
+					.onChange(async (key) => {
+						account.secretIds ??= {};
+						account.secretIds[field] = key ?? "";
+						this.refreshStatus(account.id);
+						await this.noteTweet.saveSettings();
+					});
+			},
 		};
-	}
-
-	private renderSecretInput(
-		setting: Setting,
-		id: SecretId,
-		placeholder: string,
-		onChanged: () => void,
-	): void {
-		setting.addText((text) => {
-			text.inputEl.type = "password";
-			text
-				.setPlaceholder(placeholder)
-				.setValue(getSecret(this.app, id))
-				.onChange((value) => {
-					setSecret(this.app, id, value);
-					onChanged();
-				});
-		});
-	}
-
-	private legacyData(): LegacyCredentialData {
-		return this.noteTweet.settings as unknown as LegacyCredentialData;
 	}
 
 	private refreshStatus(
@@ -382,17 +345,8 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 		}
 		const message = client.lastError
 			? `Not connected: ${client.lastError}`
-			: "Not connected. Enter all four credentials.";
+			: "Not connected. Link all four credentials.";
 		this.refreshStatus(accountId, message, false);
-	}
-
-	private scheduleReconnect(accountId: string): void {
-		if (this.reconnectTimer !== null) window.clearTimeout(this.reconnectTimer);
-		this.refreshStatus(accountId, "Waiting to verify...");
-		this.reconnectTimer = window.setTimeout(() => {
-			this.reconnectTimer = null;
-			void this.testConnection(accountId);
-		}, RECONNECT_DELAY_MS);
 	}
 
 	private async addAccount(): Promise<void> {
@@ -408,8 +362,6 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 	}
 
 	private async removeAccount(account: XAccount): Promise<void> {
-		if (!window.confirm(`Remove the X account "${account.name}"?`)) return;
-
 		const settings = this.noteTweet.settings;
 		const previousAccounts = settings.accounts;
 		const previousDefault = settings.defaultAccountId;
@@ -424,7 +376,14 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 			settings.defaultAccountId = previousDefault;
 			throw error;
 		}
-		clearAccountCredentials(this.app, account.id);
+		const retained = new Set(
+			settings.accounts.flatMap((other) => Object.values(other.secretIds ?? {})),
+		);
+		try {
+			clearAccountCredentials(this.app, account.id, retained);
+		} catch {
+			log.error("Account removed. Check Secret Storage for remaining NoteTweet keys.");
+		}
 		this.statusEls.delete(account.id);
 		this.update();
 	}
@@ -439,7 +398,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 	}
 
 	private async migrate(): Promise<void> {
-		const data = this.legacyData();
+		const data = this.noteTweet.legacyData();
 		const encrypted = legacyCredentialsEncrypted(data);
 
 		let password: string | undefined;
@@ -471,17 +430,8 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 			}
 		}
 
-		const settings = this.noteTweet.settings;
-		const account = createAccount(
-			settings.accounts.length === 0 ? "Default" : "Imported account",
-		);
-		settings.accounts.push(account);
-		if (!settings.defaultAccountId) settings.defaultAccountId = account.id;
-		storeCredentials(this.app, settings, account.id, credentials);
-		stripLegacyCredentials(data);
-		await this.noteTweet.saveSettings();
+		await this.noteTweet.migrateCredentials(credentials);
 		this.noteTweet.refreshScheduler();
-		new Notice(`NoteTweet: credentials moved to the ${account.name} account.`);
 		this.update();
 	}
 }

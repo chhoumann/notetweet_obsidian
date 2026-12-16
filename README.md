@@ -9,7 +9,7 @@ This plugin allows you to post to X (formerly Twitter) directly from Obsidian.
 - **Post selection as tweet** - posts the current editor selection as a single tweet, immediately.
 - **Post file as thread** - parses the first `THREAD START`/`THREAD END` block in the active note and posts it as a thread.
 - **Multiple X accounts** - define named accounts, choose one in the composer, and set the default used by quick-post commands.
-- **Encrypted credentials** - your API keys are kept in Obsidian's built-in encrypted Secret Storage, not in the plugin's `data.json`.
+- **Credentials** - link X credentials from Obsidian's built-in Secret Storage.
 - **Auto-split** - long text is split into a thread at 280 characters (toggle in settings). Disabling it allows longer tweets, which require a paid X plan.
 - **Images** - attach images to a post in the composer: hover a post and click the image button to pick one from your vault, or just paste an image straight in (it's saved to your vault, then uploaded). You can also embed one by typing a `[[wikilink]]` to an image file (gif, jpg, jpeg, png, webp, bmp) in the text. Uploads are desktop only.
 - **Tweet tag** - optionally append a tag to your note after posting, so you can keep track of what you've tweeted.
@@ -47,7 +47,7 @@ If you want to watch a video on how to set up this plugin, click [here](https://
    - To save, X also requires a **Callback URI / Redirect URL**, a **Website URL**, and a **Type of App**. The plugin uses OAuth 1.0a with the Access Token below and never uses the callback redirect, so any valid values work: put `https://github.com/chhoumann/notetweet_obsidian` in both URL fields and pick **Web App, Automated App or Bot** for the type.
    - Open the **Keys and tokens** tab, find **Access Token and Secret**, and click **Generate**. This gives you the **Access Token** and **Access Token Secret**.
    - If you change App permissions *after* generating the Access Token, regenerate the Access Token - otherwise it stays read-only.
-5. In NoteTweet settings, add a named X account and paste all four values - **API Key**, **API Key Secret**, **Access Token**, and **Access Token Secret** - into that account. They are stored in Obsidian's encrypted Secret Storage (see 'Credentials & security' below). Repeat this setup for each X account you want to post from.
+5. In NoteTweet settings, add a named X account. Choose **Link** beside each of the four fields. Select an existing secret or choose **Add secret**, give it a name and paste its value. Save each link, then click **Test** to check the account with X.
 
 **Important Notes:**
 - Credentials are shown only once in the developer portal - if you lose them, regenerate new ones.
@@ -57,9 +57,9 @@ If you want to watch a video on how to set up this plugin, click [here](https://
 Each account has its own connection test, which shows the exact reason X returned when verification fails (for example the `client-not-enrolled` message).
 
 ### Credentials & security
-Account names, IDs, and the default account are stored in the plugin's `data.json`. Every account's API key, API secret, access token, and access token secret are kept separately in Obsidian's built-in encrypted Secret Storage (`app.secretStorage`). Because Secret Storage is used, this plugin requires **Obsidian 1.13.0 or newer**.
+NoteTweet requires **Obsidian 1.13.4 or newer**. The plugin saves account names, IDs, your default account and linked secret names in `data.json`. The four values live in Obsidian Secret Storage on each device. If Obsidian warns that secrets are unencrypted, check the device's keychain before adding credentials.
 
-**Migrating from an older version.** Credentials already held in NoteTweet's four fixed Secret Storage entries are moved automatically into a named **Default** account. If you're upgrading from a version that stored credentials in `data.json`, the settings tab instead shows a **Migrate credentials** section with a **Migrate now** button. If you previously enabled the old password-based Secure Mode, the button first prompts for that password so it can decrypt the values. Both paths preserve all four X credentials and remove the old credential path after migration.
+**Upgrading** - On load, NoteTweet imports older plaintext credentials into a named account. It reads each value back from Secret Storage before removing the old fields. If storage fails, the original credentials remain in the plugin data. Retry with **Migrate now** in settings. Old Secure Mode vaults still need that button and the original password. Existing named accounts and your default selection are preserved.
 
 ## Composer
 Run the `Post tweet` command to open the composer, where you can choose a named X account and craft threads or single tweets. The configured default account is selected initially. If you have text selected, it is ported into the composer automatically: a `THREAD START`/`THREAD END` block opens as a pre-split thread, and any other text is auto-split into tweets when it exceeds 280 characters. You can also paste text in, and anything longer than 280 characters is split for you. The composer has a **Post** button, and a **Schedule** button when scheduling is enabled.
@@ -100,6 +100,15 @@ THREAD END
 
 Threads must start with `THREAD START` and end with `THREAD END`, and individual tweets are separated by a line containing only `---`.
 
+## Preview from the Obsidian CLI
+
+```sh
+obsidian notetweet:preview path="Drafts/Launch.md"
+obsidian notetweet:preview path="Drafts/Launch.md" thread
+```
+
+Omit `path` to preview the active vault note. The first command splits plain text at 280 weighted characters. The `thread` flag checks the first marked thread and keeps each post intact, including oversized posts. Both return JSON with the text, X-weighted length and validity of each post. Invalid thread structure returns an `error` field. Preview reads the note as text, leaves it unchanged and makes no network requests.
+
 ## Scheduling Posts
 Scheduling is optional and advanced. The self-hosted scheduler owns its own X credentials and therefore its own posting identity. Choosing an account in NoteTweet affects immediate posting only - a scheduled post is always sent by the account configured on the scheduler server. Follow [this guide](./GuideToSettingUpScheduler.md) to set it up.
 
@@ -111,7 +120,7 @@ This is the most common setup failure. It means the app your credentials come fr
 To fix it:
 1. In the [Developer Portal](https://developer.x.com/en/portal/dashboard), either create a **fresh app** (new apps are automatically enrolled in a Project) or attach your existing app to a Project.
 2. Regenerate your **Access Token and Secret** (Keys and tokens -> Access Token and Secret -> Generate), since the tokens are tied to the app.
-3. Paste the updated credentials into the plugin settings and re-check the connection indicator.
+3. Link the updated credentials in NoteTweet settings and click **Test**.
 
 ### Posting fails with 403 even though you're connected
 The connection indicator uses a *read* call, so it stays green even when your app can't *write*. A 403 when you hit **Post** almost always means one of:

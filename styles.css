@@ -479,6 +479,7 @@
 
 .scheduledTweet {
 	display: grid;
+	gap: 1em;
 	grid-template-columns: 1fr;
 	padding: 1em 0;
 	border-bottom: 1px solid var(--background-modifier-border);
@@ -488,12 +489,6 @@
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 5px;
 	padding: 1em;
-	margin-top: 1em;
-}
-
-.nt-scheduled-when {
-	color: var(--text-muted);
-	margin: 0.5em 0;
 }
 
 /* ============================================================

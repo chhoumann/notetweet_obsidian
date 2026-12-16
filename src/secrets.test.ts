@@ -106,3 +106,18 @@ describe("hasCompleteCredentials", () => {
 		}
 	});
 });
+
+it("resolves selected keys and never reconnects an explicitly unlinked field", () => {
+	const app = makeApp({
+		"shared-key": "chosen",
+		[accountSecretId("work", "apiKey")]: "old",
+		[accountSecretId("work", "accessToken")]: "unlinked",
+		[accountSecretId("work", "apiSecret")]: "preserved",
+	});
+	expect(getAccountCredentials(app, "work", { apiKey: "shared-key", accessToken: "" })).toEqual({
+		apiKey: "chosen",
+		apiSecret: "preserved",
+		accessToken: "",
+		accessTokenSecret: "",
+	});
+});
