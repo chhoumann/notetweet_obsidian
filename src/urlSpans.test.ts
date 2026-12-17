@@ -37,3 +37,26 @@ describe("X URL extraction", () => {
 		expect([...urlSpans(url + "a")]).toEqual([]);
 	});
 });
+
+it("reuses the compiled host pattern across interleaved and abandoned scans", () => {
+	const constructor = vi.fn();
+	vi.stubGlobal(
+		"RegExp",
+		new Proxy(RegExp, {
+			construct(target, args) {
+				constructor(...args);
+				return Reflect.construct(target, args);
+			},
+		}),
+	);
+	try {
+		const scan = urlSpans("x.com/a example.org");
+		expect(scan.next().value).toEqual({ start: 0, end: 7 });
+		expect(urlSpans("a.co").next().value).toEqual({ start: 0, end: 4 });
+		expect([...urlSpans("x.com")]).toEqual([{ start: 0, end: 5 }]);
+		expect([...scan]).toEqual([{ start: 8, end: 19 }]);
+		expect(constructor, "URL scans recompiled the host expression").not.toHaveBeenCalled();
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});

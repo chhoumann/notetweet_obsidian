@@ -13,7 +13,7 @@ This plugin allows you to post to X (formerly Twitter) directly from Obsidian.
 - **Multiple X accounts** - define named accounts, choose one in the composer, and set the default used by quick-post commands.
 - **Credentials** - link X credentials from Obsidian's built-in Secret Storage.
 - **Auto-split** - long text is split into a thread at 280 characters (toggle in settings). Disabling it allows longer tweets, which require a paid X plan.
-- **Images** - attach images to a post in the composer: hover a post and click the image button to pick one from your vault, or just paste an image straight in (it's saved to your vault, then uploaded). You can also embed one by typing a `[[wikilink]]` to an image file (gif, jpg, jpeg, png, webp, bmp) in the text. Uploads are desktop only.
+- **Images** - use the image picker or paste an image in the composer. In Markdown notes, use `[[photo (1).png]]` or `![[photo (1).png]]`. The composer treats typed links as plain text. Scheduled posts are text only.
 - **Tweet tag** - optionally append a tag to your note after posting, so you can keep track of what you've tweeted.
 - **Delete/undo** - after posting, a modal lets you delete the tweets you just posted.
 - **Scheduling** (optional, advanced) - post on a schedule through a self-hosted scheduler. Follow [this guide](./GuideToSettingUpScheduler.md) to set it up.
@@ -89,6 +89,8 @@ Run the `Post tweet` command to open the composer, where you can choose a named 
 Single tweets are simple. Select some text and run the `Post selection as tweet` command to post it immediately through the default account configured in NoteTweet settings.
 
 To post a thread straight from a note, run the `Post file as thread` command. It detects the first `THREAD START`/`THREAD END` block in the active note and posts it through the same default account.
+
+NoteTweet checks all posts and uploads all images before sending the first post. If X accepts only part of a thread, dismiss the confirmation to continue with the unsent posts under the same account. Keep the composer open to retry. Running the file command again starts a new thread.
 
 **Threads** have a specific format. Only the first thread block in a file is detected.
 

@@ -215,7 +215,6 @@ describe("NoteTweet settings tab", () => {
 		const result = await obsidian.dev.evalJsonAsync<{
 			values: string[];
 			accounts: number;
-			connected: boolean;
 			keys: Record<string, string>;
 			header: string;
 		}>(`(async () => {
@@ -223,29 +222,25 @@ describe("NoteTweet settings tab", () => {
 			const id = p.settings.defaultAccountId;
 			const ids = ["api-key","api-secret","access-token","access-token-secret"]
 				.map(suffix => "notetweet-account-" + id + "-" + suffix);
-			const proto = Object.getPrototypeOf(await p.connectAccount(""));
-			const connect = proto.connect;
+			const client = p.accountClient(id);
 			let header;
-			proto.connect = function(credentials) {
-				this.request = async req => {
-					if (req.url === "https://api.x.com/2/users/me") header = req.headers.Authorization;
-					return {status:200,json:{data:{id:"1",name:"Test",username:"test"}}};
-				};
-				return connect.call(this, credentials);
+			client.client.request = async req => {
+				if (req.url === "https://api.x.com/2/users/me") header = req.headers.Authorization;
+				return {status:200,json:{data:{id:"1",name:"Test",username:"test"}}};
 			};
 			try {
-				const client = await p.connectAccount(id);
+				p.accountClient = () => client;
+				await app.setting.pluginTabs.find(t => t.id === "notetweet").testConnection(id);
 				return { values: ids.map(key => app.secretStorage.getSecret(key)),
-					accounts:p.settings.accounts.length, connected:client.isConnected,
-					keys:client.client?.credentials, header };
+					accounts:p.settings.accounts.length,
+					keys:client.client.credentials, header };
 			} finally {
-				proto.connect = connect;
+				delete p.accountClient;
 				for (const key of ids) app.secretStorage.setSecret(key, "");
 			}
 		})()`);
 		expect(result.values).toEqual(Object.values(credentials));
 		expect(result.accounts).toBe(1);
-		expect(result.connected).toBe(true);
 		expect(result.keys).toEqual({
 			consumerKey: credentials.apiKey,
 			consumerSecret: credentials.apiSecret,
@@ -307,7 +302,7 @@ describe("NoteTweet settings tab", () => {
 	const runSecureModeMigration = (password: string) => `
 		(async () => {
 			const plugin = app.plugins.plugins.${PLUGIN_ID};
-			plugin.verifyCredentials = async () => true;
+			plugin.validateLegacyCredentials = async () => true;
 			const tab = app.setting.pluginTabs.find((t) => t.id === ${JSON.stringify(PLUGIN_ID)});
 			const migration = tab.migrate();
 			let input = null;

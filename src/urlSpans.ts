@@ -9,7 +9,7 @@ const suffix = `(?:${tlds.join("|")}|xn--[a-z0-9-]+)(?![a-z0-9@+-])`;
 const label = String.raw`[\p{L}\p{M}\p{N}\p{So}_-]+\.`;
 const explicitHost = String.raw`(?:^|[^a-z0-9@＠$#＃\ufeff\ufffe\uffff])(https?://)((?:${label})+${suffix})`;
 const bareHost = String.raw`(?:[^a-z0-9@$#_./\ufeff\ufffe\uffff-]|^)((?:[${latin}_-]{1,63}\.)+${suffix})`;
-const host = `${explicitHost}|${bareHost}`;
+const pattern = new RegExp(`${explicitHost}|${bareHost}`, "giu");
 
 const pathLetters = String.raw`${latin}\u0400-\u04ff`;
 const pathChar = new RegExp(`[${pathLetters}!*';:=+,.$/%#\\[\\]–_~@|&-]`, "i");
@@ -52,16 +52,21 @@ function validDomain(domain: string): boolean {
 /** UTF-16 ranges for links shortened by X, following twitter-text v3. */
 export function* urlSpans(text: string): Generator<{ start: number; end: number }> {
 	if (!text.includes(".")) return;
-	const pattern = new RegExp(host, "giu");
-	for (let match; (match = pattern.exec(text));) {
+	// A different scan can run while this generator is suspended at yield.
+	let cursor = 0;
+	while (true) {
+		pattern.lastIndex = cursor;
+		const match = pattern.exec(text);
+		if (!match) return;
+		cursor = pattern.lastIndex;
 		const [, protocol, explicit, bare] = match;
 		const domain = explicit ?? bare;
 		if (!validDomain(domain)) continue;
 
 		// Only the trailing Latin domain of a bare link is shortened.
 		const link = bare ? bare.slice(bare.lastIndexOf("_") + 1) : protocol + explicit;
-		const start = pattern.lastIndex - link.length;
-		let end = pattern.lastIndex;
+		const start = cursor - link.length;
+		let end = cursor;
 		const rest = text.slice(end);
 		const slug = protocol && domain.toLowerCase() === "t.co" ? /^\/([a-z0-9]+)/i.exec(rest) : null;
 		if (slug) {
@@ -75,10 +80,10 @@ export function* urlSpans(text: string): Generator<{ start: number; end: number 
 			else if (protocol) end += port.length;
 		}
 		// Without a scheme, X includes the query only when there is a path.
-		if (protocol || end > pattern.lastIndex) {
+		if (protocol || end > cursor) {
 			end += query.exec(text.slice(end))?.[0].length ?? 0;
 		}
-		pattern.lastIndex = end;
+		cursor = end;
 		// twitter-text reserves the scheme length against its 4096-unit URL budget.
 		if (end - start + (protocol ?? "https://").length <= 4096) yield { start, end };
 	}
