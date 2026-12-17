@@ -329,15 +329,21 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 
 	private async testConnection(accountId: string): Promise<void> {
 		this.refreshStatus(accountId, "Verifying credentials...");
-		const client = await this.noteTweet.connectAccount(accountId);
-		if (client.isConnected) {
-			this.refreshStatus(accountId, "Connected to X.", true);
+		const client = this.noteTweet.accountClient(accountId);
+		if (!client) {
+			this.refreshStatus(accountId, "Not connected. Link all four credentials.", false);
 			return;
 		}
-		const message = client.lastError
-			? `Not connected: ${client.lastError}`
-			: "Not connected. Link all four credentials.";
-		this.refreshStatus(accountId, message, false);
+		try {
+			await client.verifyCredentials();
+			this.refreshStatus(accountId, "Connected to X.", true);
+		} catch (error) {
+			this.refreshStatus(
+				accountId,
+				`Not connected: ${error instanceof Error ? error.message : String(error)}`,
+				false,
+			);
+		}
 	}
 
 	private async addAccount(): Promise<void> {
@@ -410,7 +416,7 @@ export class NoteTweetSettingsTab extends PluginSettingTab {
 		}
 
 		if (encrypted) {
-			const ok = await this.noteTweet.verifyCredentials(credentials);
+			const ok = await this.noteTweet.validateLegacyCredentials(credentials);
 			if (!ok) {
 				log.error("Those credentials did not work. Check your password and try again.");
 				return;

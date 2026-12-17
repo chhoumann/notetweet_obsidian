@@ -2,18 +2,18 @@ import { type App, FuzzySuggestModal, Modal, type TFile, setIcon } from "obsidia
 import { deferred } from "../deferred";
 import { isVaultFile } from "../vaultFiles";
 import { log } from "../log";
-import { MAX_TWEET_LENGTH, splitIntoTweets, type ComposeResult } from "../tweet";
+import { imageMime, imageExtension, MAX_MEDIA } from "../media";
+import type { ThreadPostResult } from "../twitter";
+import { MAX_TWEET_LENGTH, splitIntoTweets, type ComposeResult, type TweetDraft } from "../tweet";
 import { promptForDateTime } from "./DateTimePromptModal";
 import { analyzeTweetText } from "../textAnalysis";
 import type { XAccount } from "../settings";
 
 export interface ComposeOptions {
 	/** Pre-filled thread, one entry per post (edit / thread-from-selection). */
-	initialContent?: string[];
-	/** Raw text to seed the first post, auto-split when enabled. */
-	initialText?: string;
-	/** Show the "Schedule" button alongside the primary action. */
-	allowSchedule?: boolean;
+	initialContent?: TweetDraft[];
+	lastPostedId?: string;
+	schedule?: (content: string[], postAt: number) => Promise<boolean>;
 	/** Primary button label. Defaults to "Post". */
 	submitLabel?: string;
 	/** Whether to split content at the character limit. Defaults to true. */
@@ -22,39 +22,13 @@ export interface ComposeOptions {
 	accounts?: XAccount[];
 	/** Account preselected when the composer opens. */
 	selectedAccountId?: string;
-	/**
-	 * Sends the thread while the composer stays open. Resolve `false` when
-	 * nothing went out, which keeps the draft open for another try.
-	 */
-	send?: (result: ComposeResult) => Promise<boolean>;
+	send?: (result: ComposeResult) => Promise<ThreadPostResult | null>;
 }
 
 /** Character count starts showing once this many remain. */
 const COUNTDOWN_FROM = 30;
 /** A run of this many newlines is the "start a new post" gesture. */
 const BREAK_RUN = "\n\n\n";
-/** Twitter accepts at most four images per post. */
-const MAX_MEDIA = 4;
-const IMAGE_EXTENSIONS: Record<string, true> = {
-	gif: true,
-	jpg: true,
-	jpeg: true,
-	tif: true,
-	tiff: true,
-	png: true,
-	webp: true,
-	bmp: true,
-};
-
-/** Extensions for clipboard image types we can save to the vault. */
-const EXTENSION_BY_MIME: Record<string, string> = {
-	"image/png": "png",
-	"image/jpeg": "jpg",
-	"image/gif": "gif",
-	"image/webp": "webp",
-	"image/bmp": "bmp",
-	"image/tiff": "tiff",
-};
 
 /** `YYYYMMDDHHmmss` stamp for pasted-image filenames, matching Obsidian's own. */
 function pasteStamp(): string {
@@ -118,6 +92,8 @@ export class ComposeTweetModal extends Modal {
 	private postButton!: HTMLButtonElement;
 	private scheduleButton: HTMLButtonElement | null = null;
 	private selectedAccountId = "";
+	private lastPostedId?: string;
+	private pendingPastes = 0;
 	private submitted = false;
 	private sending: "post" | "schedule" | null = null;
 	private result: ComposeResult | null = null;
@@ -190,30 +166,28 @@ export class ComposeTweetModal extends Modal {
 
 		this.buildAddButton(this.contentEl);
 		this.buildFooter(this.contentEl);
+		if (this.options.lastPostedId) this.continueThread(this.options.lastPostedId);
 		this.refreshState();
 	}
 
-	private seedContent(): void {
-		const first = this.makeRow();
-
-		if (this.options.initialContent?.length) {
-			this.fillPosts(this.options.initialContent, first);
-		} else if (this.options.initialText) {
-			const chunks = this.autoSplit
-				? splitIntoTweets(this.options.initialText)
-				: [this.options.initialText];
-			this.fillPosts(chunks, first);
-		}
-
-		this.rows[0]?.textarea.focus();
+	private continueThread(lastPostedId: string): void {
+		this.lastPostedId = lastPostedId;
+		this.setTitle("Continue thread");
+		const account = this.contentEl.querySelector<HTMLSelectElement>(".nt-account-select");
+		if (account) account.disabled = true;
+		this.scheduleButton?.remove();
+		this.scheduleButton = null;
+		this.contentEl.querySelector(".nt-scheduler-identity")?.remove();
 	}
 
-	private fillPosts(chunks: string[], first: PostRow): void {
-		for (const chunk of chunks) {
-			const target = first.textarea.value.trim() === "" ? first : this.makeRow();
-			target.textarea.value = chunk;
-			this.update(target);
+	private seedContent(): void {
+		for (const draft of this.options.initialContent ?? []) {
+			const row = this.makeRow(draft.text);
+			row.attachments = [...draft.attachments];
+			this.renderAttachments(row);
 		}
+		if (!this.rows.length) this.makeRow();
+		this.rows[0].textarea.focus();
 	}
 
 	/** Build one post card and insert it at `atIndex` (default: append). */
@@ -235,7 +209,10 @@ export class ComposeTweetModal extends Modal {
 		const attachEl = card.createDiv({ cls: "nt-attachments" });
 
 		const controls = card.createDiv({ cls: "nt-controls" });
-		const attach = this.iconButton(controls, "image", "Attach image");
+		const attach =
+			this.options.submitLabel === "Update"
+				? null
+				: this.iconButton(controls, "image", "Attach image");
 		const moveUp = this.iconButton(controls, "arrow-up", "Move up");
 		const moveDown = this.iconButton(controls, "arrow-down", "Move down");
 		const remove = this.iconButton(controls, "trash-2", "Delete post", true);
@@ -269,7 +246,7 @@ export class ComposeTweetModal extends Modal {
 		textarea.addEventListener("keydown", (event) => this.handleKeydown(event, row));
 		textarea.addEventListener("paste", (event) => this.handlePaste(event, row));
 
-		attach.addEventListener("click", () => this.pickImage(row));
+		attach?.addEventListener("click", () => this.pickImage(row));
 		moveUp.addEventListener("click", () => this.moveRow(row, -1));
 		moveDown.addEventListener("click", () => this.moveRow(row, 1));
 		remove.addEventListener("click", () => this.deleteRow(row));
@@ -306,7 +283,7 @@ export class ComposeTweetModal extends Modal {
 		const footer = root.createDiv({ cls: "nt-footer" });
 		const context = footer.createDiv({ cls: "nt-footer-context" });
 		this.statusEl = context.createDiv({ cls: "nt-footer-status" });
-		if (this.options.allowSchedule) {
+		if (this.options.schedule) {
 			context.createDiv({
 				cls: "nt-scheduler-identity",
 				text: "Scheduled posts use the scheduler's posting identity.",
@@ -314,7 +291,7 @@ export class ComposeTweetModal extends Modal {
 		}
 
 		const actions = footer.createDiv({ cls: "nt-footer-actions" });
-		if (this.options.allowSchedule) {
+		if (this.options.schedule) {
 			this.scheduleButton = actions.createEl("button", {
 				cls: "nt-btn nt-btn-ghost",
 				text: "Schedule",
@@ -338,7 +315,7 @@ export class ComposeTweetModal extends Modal {
 		const images = this.app.vault
 			.getFiles()
 			.filter(isVaultFile)
-			.filter((file) => IMAGE_EXTENSIONS[file.extension.toLowerCase()] === true)
+			.filter((file) => imageMime(file.extension))
 			.filter((file) => !row.attachments.includes(file));
 		if (images.length === 0) {
 			log.warning("No image files found in your vault.");
@@ -417,7 +394,9 @@ export class ComposeTweetModal extends Modal {
 			this.sending === "post" ? "Posting\u2026" : (this.options.submitLabel ?? "Post"),
 		);
 		if (this.scheduleButton) {
-			this.scheduleButton.disabled = !ok || Boolean(this.sending);
+			const hasMedia = this.rows.some((row) => row.attachments.length);
+			this.scheduleButton.disabled = !ok || Boolean(this.sending) || hasMedia;
+			this.scheduleButton.title = hasMedia ? "Scheduled posts are text only." : "";
 			this.scheduleButton.setText(this.sending === "schedule" ? "Scheduling\u2026" : "Schedule");
 		}
 	}
@@ -428,7 +407,16 @@ export class ComposeTweetModal extends Modal {
 		);
 		if (images.length > 0) {
 			event.preventDefault();
-			void this.attachPastedImages(row, images);
+			if (this.options.submitLabel === "Update") {
+				log.warning("Scheduled posts are text only.");
+				return;
+			}
+			this.pendingPastes++;
+			this.refreshState();
+			void this.attachPastedImages(row, images).finally(() => {
+				this.pendingPastes--;
+				this.refreshState();
+			});
 			return;
 		}
 
@@ -459,7 +447,7 @@ export class ComposeTweetModal extends Modal {
 				log.warning(`A post can hold at most ${MAX_MEDIA} images.`);
 				break;
 			}
-			const extension = EXTENSION_BY_MIME[file.type];
+			const extension = imageExtension(file.type);
 			if (!extension) {
 				log.warning(`Unsupported image type: ${file.type}.`);
 				continue;
@@ -615,7 +603,7 @@ export class ComposeTweetModal extends Modal {
 	}
 
 	private isEmpty(row: PostRow): boolean {
-		return row.textarea.value.length === 0 && row.attachments.length === 0;
+		return !row.textarea.value.trim() && row.attachments.length === 0;
 	}
 
 	/**
@@ -624,7 +612,7 @@ export class ComposeTweetModal extends Modal {
 	 * is `null` when the thread is simply untouched.
 	 */
 	private validate(): { ok: boolean; reason: string | null } {
-		if (this.rows.every((row) => this.isEmpty(row))) {
+		if (this.pendingPastes || this.rows.every((row) => this.isEmpty(row))) {
 			return { ok: false, reason: null };
 		}
 		if (
@@ -641,14 +629,11 @@ export class ComposeTweetModal extends Modal {
 		return { ok: true, reason: null };
 	}
 
-	/** Compose the postable text for each row, appending image links at the end. */
-	private collectContent(): string[] {
-		return this.rows.map((row) => {
-			const text = row.textarea.value;
-			if (row.attachments.length === 0) return text;
-			const links = row.attachments.map((file) => `[[${file.path}]]`).join(" ");
-			return text.length > 0 ? `${text}\n${links}` : links;
-		});
+	private collectContent(): TweetDraft[] {
+		return this.rows.map((row) => ({
+			text: row.textarea.value,
+			attachments: [...row.attachments],
+		}));
 	}
 
 	private submitPost(): void {
@@ -656,12 +641,13 @@ export class ComposeTweetModal extends Modal {
 		if (this.sending || !this.validate().ok || (requiresAccount && !this.selectedAccountId)) return;
 		void this.submit({
 			content: this.collectContent(),
+			lastPostedId: this.lastPostedId,
 			...(this.selectedAccountId ? { accountId: this.selectedAccountId } : {}),
 		});
 	}
 
 	private async submitSchedule(): Promise<void> {
-		if (this.sending || !this.validate().ok) return;
+		if (!this.scheduleButton || this.scheduleButton.disabled) return;
 
 		const postAt = await promptForDateTime(this.app);
 		if (postAt === null) return;
@@ -675,7 +661,19 @@ export class ComposeTweetModal extends Modal {
 			this.setSending(result.postAt == null ? "post" : "schedule");
 			let sent = false;
 			try {
-				sent = await this.options.send(result);
+				if (result.postAt != null) {
+					sent = await this.options.schedule(
+						result.content.map((draft) => draft.text),
+						result.postAt,
+					);
+				} else {
+					const outcome = await this.options.send(result);
+					sent = outcome?.status === "complete";
+					if (!sent && outcome?.posted.length) {
+						this.continueThread(outcome.lastPostedId);
+						for (const row of this.rows.splice(0, outcome.posted.length)) row.el.remove();
+					}
+				}
 			} catch (error) {
 				log.error(String(error));
 			} finally {

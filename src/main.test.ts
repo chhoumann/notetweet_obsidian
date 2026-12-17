@@ -2,7 +2,7 @@ import { App } from "obsidian";
 import { Notice, TExternalFile, type App as StubApp } from "../tests/obsidian";
 import { ComposeTweetModal, type ComposeOptions } from "./Modals/ComposeTweetModal";
 import NoteTweet from "./main";
-import { ThreadPostError, type TwitterClient } from "./twitter";
+import type { TwitterClient } from "./twitter";
 import type { PostedTweet } from "./xApi";
 
 vi.mock("./Modals/ComposeTweetModal", () => ({
@@ -15,7 +15,7 @@ vi.mock("./Modals/TweetsPostedModal", () => ({
 			shownPosts.push(posts);
 		}
 		open() {}
-		waitForClose = new Promise(() => {});
+		waitForClose = Promise.resolve();
 	},
 }));
 vi.mock("./settingsTab", () => ({
@@ -30,7 +30,8 @@ const tweet = (id: string) => ({ data: { id, text: id } }) as PostedTweet;
 
 /** Run the Post tweet command and return the `send` it hands the composer. */
 async function composerSend(
-	client: Partial<TwitterClient>,
+	client: Partial<TwitterClient> | null,
+	scheduling = false,
 ): Promise<{ plugin: NoteTweet; send: NonNullable<ComposeOptions["send"]> }> {
 	const app = Object.assign(new App(), {
 		loadLocalStorage: () => null,
@@ -45,7 +46,8 @@ async function composerSend(
 	await plugin.onload();
 	plugin.settings.accounts = [{ id: "acct", name: "Main" }];
 	plugin.settings.defaultAccountId = "acct";
-	vi.spyOn(plugin, "connectAccount").mockResolvedValue(client as TwitterClient);
+	plugin.settings.scheduling.enabled = scheduling;
+	vi.spyOn(plugin, "accountClient").mockReturnValue(client as TwitterClient);
 
 	commands.get("post-tweet")?.();
 	await vi.waitFor(() => expect(compose).toHaveBeenCalledOnce());
@@ -61,46 +63,38 @@ describe("Post tweet command", () => {
 		shownPosts.length = 0;
 	});
 
+	const content = ["a", "b"].map((text) => ({ text, attachments: [] }));
 	it("keeps the draft open when the account cannot connect", async () => {
-		const { send } = await composerSend({ isConnected: false });
-
-		await expect(send({ content: ["hi"], accountId: "acct" })).resolves.toBe(false);
+		const { send } = await composerSend(null);
+		await expect(send({ content, accountId: "acct" })).resolves.toBeNull();
 		expect(Notice.messages.join("\n")).toContain("not connected");
 	});
 
-	it("keeps the draft open when the first tweet fails", async () => {
-		const { send } = await composerSend({
-			isConnected: true,
-			postThread: vi.fn().mockRejectedValue(new ThreadPostError([], "429")),
-		});
-
-		await expect(send({ content: ["a", "b"], accountId: "acct" })).resolves.toBe(false);
-		expect(Notice.messages.join("\n")).toContain("Failed to post tweet: 429");
-	});
-
-	it("keeps the draft open and offers undo when a thread fails part-way", async () => {
-		const { send } = await composerSend({
-			isConnected: true,
-			postThread: vi.fn().mockRejectedValue(new ThreadPostError([tweet("1")], "429")),
-		});
-
-		await expect(send({ content: ["a", "b"], accountId: "acct" })).resolves.toBe(false);
-		expect(shownPosts).toEqual([[tweet("1")]]);
-		expect(Notice.messages.join("\n")).toContain("Posted 1 of 2, the rest failed: 429");
-	});
-
-	it("closes the composer and lists the thread once it is posted", async () => {
-		const { send } = await composerSend({
-			isConnected: true,
-			postThread: vi.fn().mockResolvedValue([tweet("1"), tweet("2")]),
-		});
-
-		await expect(send({ content: ["a", "b"], accountId: "acct" })).resolves.toBe(true);
-		expect(shownPosts).toEqual([[tweet("1"), tweet("2")]]);
-	});
+	it.each([0, 1, 2])(
+		"reports %i live posts and offers undo only for those posts",
+		async (count) => {
+			const posted = [tweet("1"), tweet("2")].slice(0, count);
+			const result = {
+				status: count === 2 ? "complete" : "partial",
+				posted,
+				remaining: content.slice(count),
+				error: count === 2 ? undefined : "429",
+			};
+			const { send } = await composerSend({ postThread: vi.fn().mockResolvedValue(result) });
+			await expect(send({ content, accountId: "acct" })).resolves.toMatchObject({
+				status: result.status,
+				remaining: result.remaining,
+			});
+			expect(shownPosts).toEqual(count ? [posted] : []);
+			if (count !== 2)
+				expect(Notice.messages.join("\n")).toContain(
+					count ? "Posted 1 of 2, the rest failed: 429" : "Failed to post tweet: 429",
+				);
+		},
+	);
 
 	it("keeps the draft open when scheduling fails", async () => {
-		const { plugin, send } = await composerSend({ isConnected: true });
+		const { plugin } = await composerSend(null, true);
 		plugin.settings.scheduling = {
 			...plugin.settings.scheduling,
 			enabled: true,
@@ -110,8 +104,8 @@ describe("Post tweet command", () => {
 		vi.spyOn(SelfHostedScheduler.prototype, "scheduleTweet").mockRejectedValue(
 			new Error("offline"),
 		);
-
-		await expect(send({ content: ["later"], postAt: 1_800_000_000_000 })).resolves.toBe(false);
+		const schedule = compose.mock.lastCall[1].schedule;
+		await expect(schedule(["later"], 1_800_000_000_000)).resolves.toBe(false);
 	});
 });
 
@@ -150,14 +144,13 @@ describe("plaintext credential migration on load", () => {
 		expect(app.secretStorage.listSecrets().map((id) => app.secretStorage.getSecret(id))).toContain(
 			"scheduler",
 		);
-		const { TwitterClient } = await import("./twitter");
-		const connect = vi.spyOn(TwitterClient.prototype, "connect").mockResolvedValue(true);
-		try {
-			await plugin.connectAccount(data.accounts[1].id);
-			expect(connect).toHaveBeenCalledWith(credentials);
-		} finally {
-			connect.mockRestore();
-		}
+		const client = plugin.accountClient(data.accounts[1].id);
+		expect(client["client"]["credentials"]).toEqual({
+			consumerKey: credentials.apiKey,
+			consumerSecret: credentials.apiSecret,
+			accessToken: credentials.accessToken,
+			accessTokenSecret: credentials.accessTokenSecret,
+		});
 	});
 
 	it.each(["unavailable", "locked", "throw", "read", "wrong value", "scheduler", "save"])(

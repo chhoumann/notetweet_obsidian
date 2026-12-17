@@ -9,12 +9,20 @@ import {
 	type NoteTweetSettings,
 } from "./settings";
 import { NoteTweetSettingsTab } from "./settingsTab";
-import { ThreadPostError, TwitterClient } from "./twitter";
+import { type ThreadPostResult, TwitterClient, xClient } from "./twitter";
 import { SelfHostedScheduler } from "./scheduler";
-import { ComposeTweetModal, type ComposeOptions } from "./Modals/ComposeTweetModal";
+import { ComposeTweetModal } from "./Modals/ComposeTweetModal";
 import { TweetsPostedModal } from "./Modals/TweetsPostedModal";
 import { log } from "./log";
-import { type ComposeResult, parseThread, type ScheduledTweet } from "./tweet";
+import { importDraft, importSelection } from "./media";
+import {
+	MAX_LONG_POST_LENGTH,
+	MAX_TWEET_LENGTH,
+	type ComposeResult,
+	parseThread,
+	type ScheduledTweet,
+	type TweetDraft,
+} from "./tweet";
 import {
 	clearFixedTwitterSecrets,
 	type LegacyCredentialData,
@@ -29,7 +37,12 @@ import {
 	resolveSchedulerPassword,
 	stageFixedSecretMigration,
 } from "./migration";
-import { hasSecretStorage, getAccountCredentials, type TwitterCredentials } from "./secrets";
+import {
+	hasSecretStorage,
+	hasCompleteCredentials,
+	getAccountCredentials,
+	type TwitterCredentials,
+} from "./secrets";
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
@@ -139,18 +152,24 @@ export default class NoteTweet extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	/** Build and verify an account-scoped client for one direct posting action. */
-	async connectAccount(accountId: string): Promise<TwitterClient> {
-		const client = new TwitterClient(this.app);
+	accountClient(accountId: string): TwitterClient | null {
 		const account = this.settings.accounts.find(({ id }) => id === accountId);
-		if (account) {
-			await client.connect(getAccountCredentials(this.app, accountId, account.secretIds));
-		}
-		return client;
+		if (!account) return null;
+		const credentials = getAccountCredentials(this.app, accountId, account.secretIds);
+		if (!hasCompleteCredentials(credentials)) return null;
+		const limit = this.settings.autoSplitTweets ? MAX_TWEET_LENGTH : MAX_LONG_POST_LENGTH;
+		return new TwitterClient(this.app, xClient(credentials), limit);
 	}
 
-	async verifyCredentials(credentials: TwitterCredentials): Promise<boolean> {
-		return new TwitterClient(this.app).connect(credentials);
+	/** Check decrypted values before replacing the only copy of encrypted credentials. */
+	async validateLegacyCredentials(credentials: TwitterCredentials): Promise<boolean> {
+		if (!hasCompleteCredentials(credentials)) return false;
+		try {
+			await xClient(credentials).me();
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	/** Rebuild the scheduler from current settings, or clear it when disabled. */
@@ -175,53 +194,62 @@ export default class NoteTweet extends Plugin {
 	}
 
 	private async composeAndPost(): Promise<void> {
-		const options: ComposeOptions = {
-			allowSchedule: this.settings.scheduling.enabled,
-			autoSplit: this.settings.autoSplitTweets,
-			accounts: this.settings.accounts,
-			selectedAccountId: this.settings.defaultAccountId,
-			send: (result) => this.send(result),
-		};
-
 		const selection = this.currentSelection();
-		if (selection) {
-			try {
-				options.initialContent = parseThread(selection);
-			} catch {
-				options.initialText = selection;
-			}
-		}
+		if (!selection) return this.compose();
 
-		await ComposeTweetModal.compose(this.app, options);
+		const source = this.app.workspace.getActiveFile()?.path ?? "";
+		try {
+			const drafts = importSelection(
+				selection,
+				(path) => this.app.metadataCache.getFirstLinkpathDest(path, source),
+				this.settings.autoSplitTweets,
+			);
+			await this.compose(drafts);
+		} catch (error) {
+			log.warning(errorMessage(error));
+		}
 	}
 
-	/** Post or schedule a composed thread. False when nothing went out. */
-	private async send(result: ComposeResult): Promise<boolean> {
-		if (result.postAt != null) {
-			return this.schedule(result.content, result.postAt);
-		}
+	private async compose(
+		initialContent?: TweetDraft[],
+		lastPostedId?: string,
+		selectedAccountId = this.settings.defaultAccountId,
+	): Promise<void> {
+		await ComposeTweetModal.compose(this.app, {
+			initialContent,
+			lastPostedId,
+			autoSplit: this.settings.autoSplitTweets,
+			accounts: this.settings.accounts,
+			selectedAccountId,
+			send: (result) => this.send(result),
+			schedule: this.settings.scheduling.enabled
+				? (content, at) => this.schedule(content, at)
+				: undefined,
+		});
+	}
 
-		const client = await this.clientForAccount(result.accountId);
-		if (!client) return false;
+	private async send({
+		content,
+		accountId,
+		lastPostedId,
+	}: ComposeResult): Promise<ThreadPostResult | null> {
+		const client = this.clientForAccount(accountId);
+		if (!client) return null;
 
-		let posted: PostedTweet[];
-		let sent = true;
-		try {
-			posted = await client.postThread(result.content);
-		} catch (error) {
-			// Keep the whole draft open; the posted list shows what went live.
-			posted = error instanceof ThreadPostError ? error.posted : [];
-			sent = false;
+		const result = await client.postThread(content, lastPostedId);
+		const { posted, error } = result;
+		if (result.status === "partial") {
 			log.error(
 				posted.length > 0
-					? `Posted ${posted.length} of ${result.content.length}, the rest failed: ${errorMessage(error)}`
-					: `Failed to post tweet: ${errorMessage(error)}`,
+					? `Posted ${posted.length} of ${content.length}, the rest failed: ${error}`
+					: `Failed to post tweet: ${error}`,
 			);
+			// Undo removes this attempt's prefix. Only advance the reply target if it stays live.
+			if (posted.length && (await this.showPosted(posted, client))) return null;
+		} else {
+			void this.showPosted(posted, client);
 		}
-		this.showPosted(posted, client).catch((error: unknown) =>
-			log.error(`Posted, but could not finish up: ${errorMessage(error)}`),
-		);
-		return sent;
+		return result;
 	}
 
 	private async postSelection(editor: Editor): Promise<void> {
@@ -229,11 +257,15 @@ export default class NoteTweet extends Plugin {
 			log.warning("Nothing is selected.");
 			return;
 		}
-		const client = await this.clientForAccount(this.settings.defaultAccountId);
+		const client = this.clientForAccount(this.settings.defaultAccountId);
 		if (!client) return;
 
 		try {
-			const posted = await client.postTweet(editor.getSelection());
+			const source = this.app.workspace.getActiveFile()?.path ?? "";
+			const draft = importDraft(editor.getSelection(), (path) =>
+				this.app.metadataCache.getFirstLinkpathDest(path, source),
+			);
+			const posted = await client.postTweet(draft);
 			await this.showPosted([posted], client);
 		} catch (error) {
 			log.error(`Failed to post tweet: ${errorMessage(error)}`);
@@ -247,20 +279,20 @@ export default class NoteTweet extends Plugin {
 			return;
 		}
 
-		let thread: string[];
+		let content: TweetDraft[];
 		try {
-			thread = parseThread(await this.app.vault.read(file));
+			content = parseThread(await this.app.vault.read(file)).map((text) =>
+				importDraft(text, (path) => this.app.metadataCache.getFirstLinkpathDest(path, file.path)),
+			);
 		} catch (error) {
 			log.warning(`Could not parse a thread in ${file.name}: ${errorMessage(error)}`);
 			return;
 		}
 
-		const client = await this.clientForAccount(this.settings.defaultAccountId);
-		if (!client) return;
-		try {
-			await this.showPosted(await client.postThread(thread), client);
-		} catch (error) {
-			log.error(`Failed to post thread: ${errorMessage(error)}`);
+		const accountId = this.settings.defaultAccountId;
+		const result = await this.send({ content, accountId });
+		if (result?.status === "partial" && result.posted.length) {
+			await this.compose(result.remaining, result.lastPostedId, accountId);
 		}
 	}
 
@@ -285,26 +317,32 @@ export default class NoteTweet extends Plugin {
 		}
 	}
 
-	private async clientForAccount(accountId: string | undefined): Promise<TwitterClient | null> {
+	private clientForAccount(accountId: string | undefined): TwitterClient | null {
 		if (!accountId) {
 			new Notice("NoteTweet: add an X account in settings first.");
 			return null;
 		}
-		const client = await this.connectAccount(accountId);
-		if (client.isConnected) return client;
+		const client = this.accountClient(accountId);
+		if (client) return client;
 		new Notice("NoteTweet: that X account is not connected. Check its credentials in settings.");
 		return null;
 	}
 
-	private async showPosted(posts: PostedTweet[], client: TwitterClient): Promise<void> {
-		if (posts.length === 0) return;
-
-		const modal = new TweetsPostedModal(this.app, posts, client);
-		modal.open();
-		await modal.waitForClose;
-
-		if (modal.userDeletedTweets || !this.settings.postTweetTag) return;
-		for (const post of posts) await this.appendTweetTag(post.data.text);
+	/** Returns true only when the user successfully undid these posts. */
+	private async showPosted(posts: PostedTweet[], client: TwitterClient): Promise<boolean> {
+		if (!posts.length) return false;
+		try {
+			const modal = new TweetsPostedModal(this.app, posts, client);
+			modal.open();
+			await modal.waitForClose;
+			if (modal.userDeletedTweets) return true;
+			if (this.settings.postTweetTag) {
+				for (const post of posts) await this.appendTweetTag(post.data.text);
+			}
+		} catch (error) {
+			log.error(`Posted, but could not finish up: ${errorMessage(error)}`);
+		}
+		return false;
 	}
 
 	private async appendTweetTag(text: string): Promise<void> {

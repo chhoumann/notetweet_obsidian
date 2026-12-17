@@ -103,14 +103,17 @@ export class ScheduledTweetsModal extends Modal {
 
 	private async editTweet(tweet: ScheduledTweet): Promise<void> {
 		const result = await ComposeTweetModal.compose(this.app, {
-			initialContent: tweet.content,
+			initialContent: tweet.content.map((text) => ({ text, attachments: [] })),
 			submitLabel: "Update",
 			autoSplit: false,
 		});
 		if (!result) return;
 
 		try {
-			await this.scheduler.updateTweet({ ...tweet, content: result.content });
+			await this.scheduler.updateTweet({
+				...tweet,
+				content: result.content.map((draft) => draft.text),
+			});
 			await this.render();
 		} catch (error) {
 			log.error(`Could not update tweet: ${error}`);

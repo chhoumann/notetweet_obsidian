@@ -1,6 +1,15 @@
+import type { TFile } from "obsidian";
 import { MAX_TWEET_LENGTH, trimTweetPadding, tweetBoundaries } from "./textAnalysis";
 
 export { MAX_TWEET_LENGTH };
+
+// X's longer post limit: https://help.x.com/en/using-x/how-to-post
+export const MAX_LONG_POST_LENGTH = 25_000;
+
+export interface TweetDraft {
+	text: string;
+	attachments: TFile[];
+}
 
 export const THREAD_START = "THREAD START";
 export const THREAD_END = "THREAD END";
@@ -17,7 +26,8 @@ export interface ScheduledTweet {
  * thread. When `postAt` is set, the caller should schedule rather than post.
  */
 export interface ComposeResult {
-	content: string[];
+	content: TweetDraft[];
+	lastPostedId?: string;
 	/** Named account selected for immediate posting. Omitted for scheduling. */
 	accountId?: string;
 	postAt?: number;

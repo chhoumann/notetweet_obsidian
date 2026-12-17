@@ -51,13 +51,11 @@ describe("NoteTweet runtime", () => {
 				window.__notetweetE2ECapturedAccount = null;
 				plugin.settings.accounts = [{ id: "parser-account", name: "Parser account" }];
 				plugin.settings.defaultAccountId = "parser-account";
-				plugin.connectAccount = async (accountId) => ({
-					isConnected: true,
-					lastError: null,
+				plugin.accountClient = (accountId) => ({
 					postThread: async (thread) => {
 						window.__notetweetE2ECapturedAccount = accountId;
-						window.__notetweetE2ECapturedThread = thread;
-						return [];
+						window.__notetweetE2ECapturedThread = thread.map(draft => draft.text);
+						return {status:"complete",posted:[],remaining:[]};
 					},
 				});
 				return true;
@@ -106,13 +104,11 @@ describe("NoteTweet runtime", () => {
 				window.__notetweetE2ECapturedAccount = null;
 				plugin.settings.accounts = [{ id: "parser-account", name: "Parser account" }];
 				plugin.settings.defaultAccountId = "parser-account";
-				plugin.connectAccount = async (accountId) => ({
-					isConnected: true,
-					lastError: null,
+				plugin.accountClient = (accountId) => ({
 					postThread: async (thread) => {
 						window.__notetweetE2ECapturedAccount = accountId;
-						window.__notetweetE2ECapturedThread = thread;
-						return [];
+						window.__notetweetE2ECapturedThread = thread.map(draft => draft.text);
+						return {status:"complete",posted:[],remaining:[]};
 					},
 				});
 				return true;
@@ -466,16 +462,13 @@ describe("NoteTweet runtime", () => {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					window.__ntOriginalConnectAccount = plugin.connectAccount;
+					window.__ntOriginalAccountClient = plugin.accountClient;
 					window.__ntAccountProbe = null;
-					plugin.connectAccount = async (accountId) => ({
-						isConnected: true,
-						lastError: null,
+					plugin.accountClient = (accountId) => ({
 						postThread: async (content) => {
 							window.__ntAccountProbe = { accountId, content };
-							return [{ data: { id: "e2e-post", text: content[0] } }];
+							return {status:"complete",posted:[{ data: { id: "e2e-post", text: content[0].text } }],remaining:[]};
 						},
-						postTweet: async (text) => ({ data: { id: "e2e-post", text } }),
 						deleteTweets: async () => true,
 					});
 					return app.commands.executeCommandById(${JSON.stringify(`${PLUGIN_ID}:post-tweet`)});
@@ -520,21 +513,21 @@ describe("NoteTweet runtime", () => {
 			);
 			const posted = await obsidian.dev.evalJson<{
 				accountId: string;
-				content: string[];
+				content: { text: string; attachments: unknown[] }[];
 			}>(`window.__ntAccountProbe`);
 			expect(posted).toEqual({
 				accountId: "work",
-				content: ["Posted from work"],
+				content: [{ text: "Posted from work", attachments: [] }],
 			});
 		} finally {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					if (window.__ntOriginalConnectAccount) plugin.connectAccount = window.__ntOriginalConnectAccount;
+					if (window.__ntOriginalAccountClient) plugin.accountClient = window.__ntOriginalAccountClient;
 					for (const button of document.querySelectorAll("button")) {
 						if (button.textContent === "Great!") button.click();
 					}
-					delete window.__ntOriginalConnectAccount;
+					delete window.__ntOriginalAccountClient;
 					delete window.__ntAccountProbe;
 					return true;
 				})()`,
@@ -561,15 +554,13 @@ describe("NoteTweet runtime", () => {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					window.__ntOriginalConnectAccount = plugin.connectAccount;
+					window.__ntOriginalAccountClient = plugin.accountClient;
 					window.__ntAccountProbe = null;
 					let attempts = 0;
-					plugin.connectAccount = async () => ({
-						isConnected: ++attempts > 1,
-						lastError: null,
+					plugin.accountClient = () => ++attempts === 1 ? null : ({
 						postThread: async (content) => {
-							window.__ntAccountProbe = content;
-							return content.map((text, i) => ({ data: { id: "e2e-" + i, text } }));
+							window.__ntAccountProbe = content.map(draft => draft.text);
+							return {status:"complete",posted:content.map(({text}, i) => ({ data: { id: "e2e-" + i, text } })),remaining:[]};
 						},
 						deleteTweets: async () => true,
 					});
@@ -627,12 +618,12 @@ describe("NoteTweet runtime", () => {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => {
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					if (window.__ntOriginalConnectAccount) plugin.connectAccount = window.__ntOriginalConnectAccount;
+					if (window.__ntOriginalAccountClient) plugin.accountClient = window.__ntOriginalAccountClient;
 					for (const button of document.querySelectorAll("button")) {
 						if (button.textContent === "Great!") button.click();
 					}
 					document.querySelector(".postTweetModal")?.closest(".modal")?.querySelector(".modal-close-button")?.click();
-					delete window.__ntOriginalConnectAccount;
+					delete window.__ntOriginalAccountClient;
 					delete window.__ntAccountProbe;
 					return true;
 				})()`,
@@ -666,16 +657,13 @@ describe("NoteTweet runtime", () => {
 					const editor = app.workspace.activeLeaf.view.editor;
 					editor.setSelection({ line: 0, ch: 0 }, { line: 0, ch: 10 });
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					window.__ntOriginalConnectAccount = plugin.connectAccount;
+					window.__ntOriginalAccountClient = plugin.accountClient;
 					window.__ntQuickProbe = null;
-					plugin.connectAccount = async (accountId) => ({
-						isConnected: true,
-						lastError: null,
-						postTweet: async (text) => {
+					plugin.accountClient = (accountId) => ({
+						postTweet: async ({text}) => {
 							window.__ntQuickProbe = { accountId, text };
 							return { data: { id: "e2e-quick", text } };
 						},
-						postThread: async () => [],
 						deleteTweets: async () => true,
 					});
 					app.commands.executeCommandById(${JSON.stringify(`${PLUGIN_ID}:post-selected-as-tweet`)});
@@ -698,11 +686,11 @@ describe("NoteTweet runtime", () => {
 			await obsidian.dev.evalJsonAsync<boolean>(
 				`(async () => {
 					const plugin = app.plugins.plugins.${PLUGIN_ID};
-					if (window.__ntOriginalConnectAccount) plugin.connectAccount = window.__ntOriginalConnectAccount;
+					if (window.__ntOriginalAccountClient) plugin.accountClient = window.__ntOriginalAccountClient;
 					for (const button of document.querySelectorAll("button")) {
 						if (button.textContent === "Great!") button.click();
 					}
-					delete window.__ntOriginalConnectAccount;
+					delete window.__ntOriginalAccountClient;
 					delete window.__ntQuickProbe;
 					return true;
 				})()`,
@@ -713,7 +701,7 @@ describe("NoteTweet runtime", () => {
 
 	test("attaches images from the vault picker and from a paste", async () => {
 		const { obsidian, sandbox } = getContext();
-		const pickerPath = sandbox.path("nt-e2e-temp.png");
+		const pickerPath = sandbox.path("東京 (1).png");
 		const pastePath = sandbox.path("paste.png");
 		const unrelated = "Pasted image unrelated.md";
 		await sandbox.write(unrelated, "Keep this note");
@@ -731,6 +719,20 @@ describe("NoteTweet runtime", () => {
 				const bin = atob(${JSON.stringify(png)}); const bytes = new Uint8Array(bin.length);
 				for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
 				await app.vault.createBinary(${JSON.stringify(pickerPath)}, bytes.buffer);
+				const p = app.plugins.plugins.notetweet;
+				p.settings.accounts = [{id:"fixture",name:"Fixture"}];
+				p.settings.defaultAccountId = "fixture";
+				p.settings.scheduling.enabled = true;
+				p.accountClient = () => ({
+					async postThread([{ text, attachments }]) {
+						window.__ntMedia = {
+							text,
+							paths: attachments.map(file => file.path),
+							vaultFiles: attachments.every(file => app.vault.getFileByPath(file.path) === file)
+						};
+						return {status:"complete",posted:[],remaining:[]};
+					}
+				});
 				return true;
 			})()`,
 		);
@@ -801,6 +803,23 @@ describe("NoteTweet runtime", () => {
 			);
 
 			expect(await sandbox.exists("paste.png")).toBe(true);
+			const posted = await obsidian.dev.evalJson(`(() => {
+				const area = document.querySelector(".postTweetModal textarea.tweetArea");
+				area.value = "Two images";
+				area.dispatchEvent(new Event("input", { bubbles: true }));
+				const scheduleDisabled = document.querySelector(".postTweetModal .nt-btn-ghost").disabled;
+				document.querySelector(".postTweetModal .nt-btn-cta").click();
+				const result = { ...window.__ntMedia, scheduleDisabled };
+				delete window.__ntMedia;
+				return result;
+			})()`);
+			expect(posted).toEqual({
+				text: "Two images",
+				paths: [pickerPath, pastePath],
+				vaultFiles: true,
+				scheduleDisabled: true,
+			});
+			expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 		} finally {
 			await obsidian.dev.evalJson<boolean>(
 				`(() => { for (let i=0;i<12 && document.querySelector(".modal-container");i++){ (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",code:"Escape",keyCode:27,which:27,bubbles:true})); } return true; })()`,
