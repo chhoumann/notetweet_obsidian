@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 
 function lint(files: Record<string, string>) {
 	using fixture = mkdtempDisposableSync(".lint-");
-	copyFileSync(".oxlintrc.json", join(fixture.path, ".oxlintrc.json"));
+	copyFileSync("oxlint.config.mts", join(fixture.path, "oxlint.config.mts"));
 	copyFileSync("manifest.json", join(fixture.path, "manifest.json"));
 	mkdirSync(join(fixture.path, "src"));
 	for (const [file, code] of Object.entries(files))
