@@ -1,0 +1,65 @@
+import { recommended } from "obsidian-policy";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+	plugins: ["typescript"],
+	jsPlugins: ["obsidian-policy/oxlint"],
+	categories: { correctness: "off" },
+	env: { node: true, browser: true },
+	globals: { activeDocument: "readonly", activeWindow: "readonly" },
+	ignorePatterns: [
+		".release-toolkit/**",
+		"node_modules",
+		".lint-*",
+		"main.js",
+		"**/*.js.map",
+		"coverage",
+		"esbuild.config.mjs",
+		"version-bump.mjs",
+		".obsidian-e2e-vaults",
+		".obsidian-e2e-instances",
+		".obsidian-e2e-artifacts",
+	],
+	rules: {
+		"no-array-constructor": "error",
+		"no-unused-expressions": "error",
+		"no-unused-vars": "error",
+		"typescript/ban-ts-comment": "error",
+		"typescript/no-duplicate-enum-values": "error",
+		"typescript/no-empty-object-type": "error",
+		"typescript/no-explicit-any": "error",
+		"typescript/no-extra-non-null-assertion": "error",
+		"typescript/no-misused-new": "error",
+		"typescript/no-namespace": "error",
+		"typescript/no-non-null-asserted-optional-chain": "error",
+		"typescript/no-require-imports": "error",
+		"typescript/no-this-alias": "error",
+		"typescript/no-unnecessary-type-constraint": "error",
+		"typescript/no-unsafe-declaration-merging": "error",
+		"typescript/no-unsafe-function-type": "error",
+		"typescript/no-wrapper-object-types": "error",
+		"typescript/prefer-as-const": "error",
+		"typescript/prefer-namespace-keyword": "error",
+		"typescript/triple-slash-reference": "error",
+	},
+	overrides: [
+		{
+			files: ["**/*.{ts,mts,cts}"],
+			rules: {
+				"no-var": "error",
+				"prefer-const": "error",
+				"prefer-rest-params": "error",
+				"prefer-spread": "error",
+				"typescript/no-explicit-any": "off",
+				"typescript/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+				"no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+			},
+		},
+		{
+			// Obsidian plugin rules apply to shipped plugin code, not tests.
+			files: ["src/**/*.{ts,mts,cts}"],
+			excludeFiles: ["src/**/*.test.ts"],
+			rules: recommended,
+		},
+	],
+});
