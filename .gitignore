@@ -26,3 +26,7 @@ data.json
 
 # macOS
 .DS_Store
+
+# docs site (Astro)
+docs/.astro/
+docs/dist/

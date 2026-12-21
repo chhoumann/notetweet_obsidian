@@ -7,7 +7,8 @@
 		"main.js",
 		"coverage",
 		".obsidian-e2e-*",
-		"pnpm-lock.yaml"
+		"pnpm-lock.yaml",
+		"docs/**"
 	],
 	"overrides": [{ "files": [".github/workflows/*.yml"], "options": { "tabWidth": 4 } }]
 }
