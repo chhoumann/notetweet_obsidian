@@ -58,27 +58,27 @@ The chosen account is missing at least one credential on this device. For the qu
 
 **Post file as thread** names the note and the problem, for example `Could not parse a thread in Launch.md: Thread is missing a THREAD END marker.`
 
-| Message | Fix |
-| --- | --- |
-| `Thread is missing a THREAD START marker.` | Add `THREAD START` on its own line. Check that it isn't indented four or more spaces or inside a code block. |
-| `Thread is missing a THREAD END marker.` | Add `THREAD END` on its own line after the thread. |
-| `THREAD END appears before THREAD START.` | NoteTweet uses the first of each marker in the note. Move or remove the earlier `THREAD END`. |
-| `Thread is empty. Add content between the thread markers.` | Write the posts between the markers. |
+| Message                                                    | Fix                                                                                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Thread is missing a THREAD START marker.`                 | Add `THREAD START` on its own line. Check that it isn't indented four or more spaces or inside a code block.          |
+| `Thread is missing a THREAD END marker.`                   | Add `THREAD END` on its own line after the thread.                                                                    |
+| `THREAD END appears before THREAD START.`                  | NoteTweet uses the first of each marker in the note. Move or remove the earlier `THREAD END`.                         |
+| `Thread is empty. Add content between the thread markers.` | Write the posts between the markers.                                                                                  |
 | `Tweet 2 is empty. Add content between thread separators.` | The numbered post has no text. Look for two `---` lines with nothing between them, or a `---` right next to a marker. |
 
 **Open a Markdown note in this vault first.** means the active file isn't a Markdown note in this vault.
 
 ## Images
 
-| Message | Fix |
-| --- | --- |
-| `Could not find image 'photo.png' in the vault.` | Check the link's spelling, or that the file is still in the vault. |
-| `Post 1 has more than 4 images.` | X allows four images per post. Move the rest to another post. |
-| `A post can hold at most 4 images.` | Same limit, in the composer. |
-| `Unsupported image type: image/heic.` | Pasted images must be GIF, JPEG, PNG, WebP, BMP, or TIFF. Convert the image first. |
-| `No image files found in your vault.` | The image picker found nothing to attach. Add an image to the vault first. |
-| `Could not upload 'photo.png': ...` | X rejected the file. The text after the colon is X's reason, for example a file over X's size limit. |
-| `X could not process the uploaded media.` | X failed to process a GIF. Try a smaller or re-exported GIF. |
+| Message                                          | Fix                                                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `Could not find image 'photo.png' in the vault.` | Check the link's spelling, or that the file is still in the vault.                                   |
+| `Post 1 has more than 4 images.`                 | X allows four images per post. Move the rest to another post.                                        |
+| `A post can hold at most 4 images.`              | Same limit, in the composer.                                                                         |
+| `Unsupported image type: image/heic.`            | Pasted images must be GIF, JPEG, PNG, WebP, BMP, or TIFF. Convert the image first.                   |
+| `No image files found in your vault.`            | The image picker found nothing to attach. Add an image to the vault first.                           |
+| `Could not upload 'photo.png': ...`              | X rejected the file. The text after the colon is X's reason, for example a file over X's size limit. |
+| `X could not process the uploaded media.`        | X failed to process a GIF. Try a smaller or re-exported GIF.                                         |
 
 NoteTweet uploads every image before it posts anything, so an image problem never leaves half a thread on X.
 

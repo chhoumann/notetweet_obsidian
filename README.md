@@ -7,6 +7,8 @@ Post tweets and threads to X (formerly Twitter) from your Obsidian notes.
 
 Full documentation: **[notetweet.obsidian.guide](https://notetweet.obsidian.guide)**
 
+![The NoteTweet composer with a three-post thread, a bookshelf photo attached to the first post, and the Post from account picker.](docs/src/assets/composer-thread-light.png)
+
 ## What it does
 
 - **Post tweet** opens a composer with one card per post. Selected text fills it, and a long selection becomes a thread.
@@ -50,6 +52,7 @@ THREAD START
 I moved my reading notes into Obsidian last month. A thread on what changed.
 
 ---
+
 Highlights land in one folder now, and each book gets one note.
 
 THREAD END

@@ -31,12 +31,12 @@ Put them in `.obsidian/plugins/notetweet/` inside your vault, then enable NoteTw
 Open your app in the [X developer console](https://console.x.com).
 NoteTweet needs four values, and X names two of them differently:
 
-| NoteTweet field | Name in the X console |
-| --- | --- |
-| API key | API Key (also called Consumer Key) |
-| API secret | API Key Secret (also called Consumer Secret) |
-| Access token | Access Token |
-| Access token secret | Access Token Secret |
+| NoteTweet field     | Name in the X console                        |
+| ------------------- | -------------------------------------------- |
+| API key             | API Key (also called Consumer Key)           |
+| API secret          | API Key Secret (also called Consumer Secret) |
+| Access token        | Access Token                                 |
+| Access token secret | Access Token Secret                          |
 
 The app's permissions must be **Read and write**.
 With Read only, X lets NoteTweet check the connection but rejects every post.
@@ -54,6 +54,10 @@ X shows each secret once. If you lose one, regenerate it.
 4. Beside **API key**, select **Link...**. Choose an existing secret, or add a new one with a name and the value from X.
 5. Do the same for **API secret**, **Access token**, and **Access token secret**.
 6. Next to **Connection**, select **Test**.
+
+Once a field is linked, it shows the masked secret, a button to unlink it, and **Change**.
+
+![NoteTweet settings with the @readingnotes account selected as the default. All four credential fields are linked, and the connection reads Not checked. Below are the Posting settings, with Tweet tag set to #tweeted and Auto-split tweets on, and the Scheduling settings.](../../assets/settings-account-light.png)
 
 When the four values work, the status reads **Connected to X.**
 Anything else shows X's reason, for example `Not connected: Unauthorized`. See [Troubleshooting](/troubleshooting/) for what each one means.

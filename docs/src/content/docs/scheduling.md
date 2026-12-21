@@ -17,20 +17,20 @@ Treat it as a reference, not something to deploy as is.
 Any server works if it speaks the same HTTP API.
 NoteTweet sends every request to your scheduler URL with HTTP Basic auth, an empty username, and your scheduler password:
 
-| Request | Body | Purpose |
-| --- | --- | --- |
-| `POST /scheduleTweet` | `{ "tweet": ScheduledTweet, "postAt": number }` | Schedule a post |
-| `GET /scheduledTweets` | none | Return an array of `ScheduledTweet` |
-| `POST /updateTweet` | `{ "tweet": ScheduledTweet, "postAt": number }` | Change the text or time |
-| `DELETE /deleteScheduled` | `{ "tweet": ScheduledTweet }` | Remove a scheduled post |
+| Request                   | Body                                            | Purpose                             |
+| ------------------------- | ----------------------------------------------- | ----------------------------------- |
+| `POST /scheduleTweet`     | `{ "tweet": ScheduledTweet, "postAt": number }` | Schedule a post                     |
+| `GET /scheduledTweets`    | none                                            | Return an array of `ScheduledTweet` |
+| `POST /updateTweet`       | `{ "tweet": ScheduledTweet, "postAt": number }` | Change the text or time             |
+| `DELETE /deleteScheduled` | `{ "tweet": ScheduledTweet }`                   | Remove a scheduled post             |
 
 A `ScheduledTweet` looks like this:
 
 ```json
 {
-  "id": "6f1c2b8e-3d4a-4f7e-9a51-0c2d8e7b4a10",
-  "content": ["First post of the thread", "Second post"],
-  "postat": 1798884000000
+	"id": "6f1c2b8e-3d4a-4f7e-9a51-0c2d8e7b4a10",
+	"content": ["First post of the thread", "Second post"],
+	"postat": 1798884000000
 }
 ```
 

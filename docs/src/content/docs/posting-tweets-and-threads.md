@@ -16,6 +16,8 @@ Each post in a thread gets its own card. A numbered rail connects the cards once
 Hover a card to attach an image, move the post up or down, or delete it.
 Select **Add post** below the last card to add one at the end.
 
+![The Compose post window with Post from set to @readingnotes and three numbered cards. Card 1 has a bookshelf photo and its attach, move, and delete buttons showing. Card 3 shows 18 characters left.](../../assets/composer-thread-light.png)
+
 **Post from** picks the X account for this post. It starts on your default account.
 
 If you have text selected in a note when you open the composer, it starts with that text:
@@ -30,17 +32,17 @@ Paste text that takes a post over 280 characters and NoteTweet splits it into ne
 
 ### Composer shortcuts
 
-| Keys | Action |
-| --- | --- |
-| `Alt+Enter` | Add a new post at the end |
-| `Enter` with the post at 280 characters (auto-split on) | Add a new post at the end |
-| Three line breaks in a row | Split the post at that point |
-| `Shift+Enter` | Insert a post above |
-| `Ctrl+Enter` | Insert a post below |
-| `Ctrl+ArrowUp` / `Ctrl+ArrowDown` | Focus the post above or below |
-| `Ctrl+Shift+ArrowUp` / `Ctrl+Shift+ArrowDown` | Move the post up or down |
-| `Ctrl+Shift+Delete` | Delete the post |
-| `Backspace` in an empty post | Delete the post |
+| Keys                                                    | Action                        |
+| ------------------------------------------------------- | ----------------------------- |
+| `Alt+Enter`                                             | Add a new post at the end     |
+| `Enter` with the post at 280 characters (auto-split on) | Add a new post at the end     |
+| Three line breaks in a row                              | Split the post at that point  |
+| `Shift+Enter`                                           | Insert a post above           |
+| `Ctrl+Enter`                                            | Insert a post below           |
+| `Ctrl+ArrowUp` / `Ctrl+ArrowDown`                       | Focus the post above or below |
+| `Ctrl+Shift+ArrowUp` / `Ctrl+Shift+ArrowDown`           | Move the post up or down      |
+| `Ctrl+Shift+Delete`                                     | Delete the post               |
+| `Backspace` in an empty post                            | Delete the post               |
 
 The shortcuts use `Ctrl` on macOS too.
 NoteTweet won't add a new post while another one is still empty.
@@ -63,20 +65,24 @@ THREAD START
 I moved my reading notes into Obsidian last month. A thread on what changed.
 
 ---
+
 Highlights land in one folder now, and each book gets one note.
 
 ---
+
 The best part is search. I find quotes in seconds instead of flipping through apps.
 
 THREAD END
 ```
+
+![A note in Obsidian with a thread between THREAD START and THREAD END. Three posts are separated by --- lines, and the first post embeds bookshelf.jpg at 320 pixels wide.](../../assets/thread-note-light.png)
 
 The rules:
 
 - `THREAD START`, `THREAD END`, and `---` each go on a line by themselves. Up to three leading spaces and any trailing spaces or tabs are fine.
 - NoteTweet uses the first `THREAD START` and the first `THREAD END` in the note. Text outside them isn't posted.
 - Blank lines right next to a marker or a `---` are dropped. Blank lines inside a post are kept.
-- Lines inside fenced code blocks (```` ``` ```` or `~~~`) are post text, even when they look like markers.
+- Lines inside fenced code blocks (` ``` ` or `~~~`) are post text, even when they look like markers.
 - Every post needs text or an image, and each must fit in 280 characters (25,000 with **Auto-split tweets** off). Posts from a marked thread are never re-split.
 
 NoteTweet stops before posting when the structure is wrong, for example `Could not parse a thread in Launch.md: Thread is missing a THREAD END marker.`
@@ -141,6 +147,7 @@ Our new reading nook.
 ![[nook.jpg]]
 
 ---
+
 Before and after.
 ![[before.png]] ![[after.png]]
 
@@ -161,6 +168,8 @@ The confirmation window, **Your tweet is live!** or **Your tweets are live!**, l
 - **Great!** closes the window.
 - **Delete** asks for confirmation, then deletes every post in the window from X.
 
+![The Your tweets are live! window listing three posts as links, with Delete and Great! buttons.](../../assets/posted-confirmation-light.png)
+
 ## Tag posted notes
 
 Set **Tweet tag** in settings, for example `#tweeted`, to mark what you've posted.
@@ -169,6 +178,8 @@ When you close the confirmation window without deleting, NoteTweet finds each po
 ```markdown
 The best part is search. I find quotes in seconds instead of flipping through apps. #tweeted
 ```
+
+![The thread note after posting, with a #tweeted tag after each of the three posts.](../../assets/tweet-tag-note-light.png)
 
 The tag goes after the first match of each post's text, and only in the active Markdown note.
 Nothing is added if you deleted the posts, or if the text doesn't appear in the note word for word.
