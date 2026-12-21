@@ -6,6 +6,7 @@ export default defineConfig(
 	createObsidianDocsConfig({
 		name: 'NoteTweet',
 		slug: 'notetweet',
+		icon: 'notetweet',
 		tagline: 'Post tweets and threads to X from your Obsidian notes.',
 		repoUrl: 'https://github.com/chhoumann/notetweet_obsidian',
 		siteUrl: 'https://notetweet.obsidian.guide',
