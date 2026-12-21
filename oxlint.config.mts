@@ -19,6 +19,7 @@ export default defineConfig({
 		".obsidian-e2e-vaults",
 		".obsidian-e2e-instances",
 		".obsidian-e2e-artifacts",
+		"docs/**",
 	],
 	rules: {
 		"no-array-constructor": "error",

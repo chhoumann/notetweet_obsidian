@@ -57,7 +57,8 @@ X shows each secret once. If you lose one, regenerate it.
 
 Once a field is linked, it shows the masked secret, a button to unlink it, and **Change**.
 
-![NoteTweet settings with the @readingnotes account selected as the default. All four credential fields are linked, and the connection reads Not checked. Below are the Posting settings, with Tweet tag set to #tweeted and Auto-split tweets on, and the Scheduling settings.](../../assets/settings-account-light.png)
+<img src="/screenshots/settings-account.webp" alt="NoteTweet settings with @readingnotes as the default account. All four credential fields are linked to secrets and show Change buttons, and Connection reads Not checked." width="729" height="809" loading="lazy" decoding="async" class="screenshot dark:sl-hidden">
+<img src="/screenshots/settings-account-dark.webp" alt="NoteTweet settings with @readingnotes as the default account. All four credential fields are linked to secrets and show Change buttons, and Connection reads Not checked." width="729" height="809" loading="lazy" decoding="async" class="screenshot light:sl-hidden">
 
 When the four values work, the status reads **Connected to X.**
 Anything else shows X's reason, for example `Not connected: Unauthorized`. See [Troubleshooting](/troubleshooting/) for what each one means.

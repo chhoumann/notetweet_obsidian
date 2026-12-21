@@ -1,31 +1,15 @@
 ---
 title: NoteTweet
-slug: index
 description: Post tweets and threads to X from your Obsidian notes, with a thread composer, X-accurate character counts, image attachments, and credentials kept in Obsidian Secret Storage.
-template: splash
-editUrl: false
-prev: false
-next: false
-head:
-  - tag: title
-    content: NoteTweet, post to X from Obsidian
-hero:
-  title: Post to X from your notes
-  tagline: Write a tweet or a whole thread in Obsidian, check it against X's real character count, and post it without opening a browser.
-  actions:
-    - text: Get started
-      link: /getting-started/
-      icon: right-arrow
-    - text: View on GitHub
-      link: https://github.com/chhoumann/notetweet_obsidian
-      variant: minimal
-      icon: external
+sidebar:
+  label: Overview
 ---
 
 NoteTweet is an Obsidian plugin for posting to X (formerly Twitter).
 You write in your vault, and NoteTweet sends the text to X through your own X developer app.
 
-![The NoteTweet composer with a three-post thread about reading notes. The first post has a bookshelf photo attached, and the third shows 18 characters left.](../../assets/composer-thread-light.png)
+<img src="/screenshots/composer-thread.webp" alt="The NoteTweet composer with a three-post thread about reading notes. The first post has a bookshelf photo attached, and the third shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow dark:sl-hidden">
+<img src="/screenshots/composer-thread-dark.webp" alt="The NoteTweet composer with a three-post thread about reading notes. The first post has a bookshelf photo attached, and the third shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow light:sl-hidden">
 
 ## What you can do
 

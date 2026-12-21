@@ -53,3 +53,21 @@ updates:
       include: scope
     labels:
       - dependencies
+
+  # Docs site (docs/ is its own pnpm workspace with its own lockfile).
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      docs:
+        patterns: ["*"]
+    # chore, not build: docs bumps must not cut a plugin release.
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies

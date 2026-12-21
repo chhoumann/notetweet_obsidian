@@ -16,7 +16,8 @@ Each post in a thread gets its own card. A numbered rail connects the cards once
 Hover a card to attach an image, move the post up or down, or delete it.
 Select **Add post** below the last card to add one at the end.
 
-![The Compose post window with Post from set to @readingnotes and three numbered cards. Card 1 has a bookshelf photo and its attach, move, and delete buttons showing. Card 3 shows 18 characters left.](../../assets/composer-thread-light.png)
+<img src="/screenshots/composer-thread.webp" alt="The Compose post window with Post from set to @readingnotes and three numbered cards. Card 1 has a bookshelf photo and its attach, move, and delete buttons showing. Card 3 shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow dark:sl-hidden">
+<img src="/screenshots/composer-thread-dark.webp" alt="The Compose post window with Post from set to @readingnotes and three numbered cards. Card 1 has a bookshelf photo and its attach, move, and delete buttons showing. Card 3 shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow light:sl-hidden">
 
 **Post from** picks the X account for this post. It starts on your default account.
 
@@ -75,7 +76,10 @@ The best part is search. I find quotes in seconds instead of flipping through ap
 THREAD END
 ```
 
-![A note in Obsidian with a thread between THREAD START and THREAD END. Three posts are separated by --- lines, and the first post embeds bookshelf.jpg at 320 pixels wide.](../../assets/thread-note-light.png)
+Here is a longer thread in Obsidian, with an image on the first post:
+
+<img src="/screenshots/thread-note.webp" alt="A note in Obsidian with a thread between THREAD START and THREAD END. Three posts are separated by --- lines, and the first post embeds bookshelf.jpg at 320 pixels wide." width="900" height="610" loading="lazy" decoding="async" class="screenshot dark:sl-hidden">
+<img src="/screenshots/thread-note-dark.webp" alt="A note in Obsidian with a thread between THREAD START and THREAD END. Three posts are separated by --- lines, and the first post embeds bookshelf.jpg at 320 pixels wide." width="900" height="610" loading="lazy" decoding="async" class="screenshot light:sl-hidden">
 
 The rules:
 
@@ -168,7 +172,8 @@ The confirmation window, **Your tweet is live!** or **Your tweets are live!**, l
 - **Great!** closes the window.
 - **Delete** asks for confirmation, then deletes every post in the window from X.
 
-![The Your tweets are live! window listing three posts as links, with Delete and Great! buttons.](../../assets/posted-confirmation-light.png)
+<img src="/screenshots/posted-confirmation.webp" alt="The Your tweets are live! window listing three posts as links, with Delete and Great! buttons." width="608" height="356" loading="lazy" decoding="async" class="screenshot narrow dark:sl-hidden">
+<img src="/screenshots/posted-confirmation-dark.webp" alt="The Your tweets are live! window listing three posts as links, with Delete and Great! buttons." width="608" height="356" loading="lazy" decoding="async" class="screenshot narrow light:sl-hidden">
 
 ## Tag posted notes
 
@@ -179,7 +184,8 @@ When you close the confirmation window without deleting, NoteTweet finds each po
 The best part is search. I find quotes in seconds instead of flipping through apps. #tweeted
 ```
 
-![The thread note after posting, with a #tweeted tag after each of the three posts.](../../assets/tweet-tag-note-light.png)
+<img src="/screenshots/tweet-tag-note.webp" alt="The thread note after posting, with a #tweeted tag after each of the three posts." width="900" height="610" loading="lazy" decoding="async" class="screenshot dark:sl-hidden">
+<img src="/screenshots/tweet-tag-note-dark.webp" alt="The thread note after posting, with a #tweeted tag after each of the three posts." width="900" height="610" loading="lazy" decoding="async" class="screenshot light:sl-hidden">
 
 The tag goes after the first match of each post's text, and only in the active Markdown note.
 Nothing is added if you deleted the posts, or if the text doesn't appear in the note word for word.

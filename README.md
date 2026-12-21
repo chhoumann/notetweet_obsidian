@@ -7,7 +7,7 @@ Post tweets and threads to X (formerly Twitter) from your Obsidian notes.
 
 Full documentation: **[notetweet.obsidian.guide](https://notetweet.obsidian.guide)**
 
-![The NoteTweet composer with a three-post thread, a bookshelf photo attached to the first post, and the Post from account picker.](docs/src/assets/composer-thread-light.png)
+![The NoteTweet composer with a three-post thread, a bookshelf photo attached to the first post, and the Post from account picker.](docs/public/screenshots/composer-thread.webp)
 
 ## What it does
 
@@ -80,3 +80,9 @@ Prints each post's text, X-weighted length, and validity as JSON. It never posts
 - [Troubleshooting](https://notetweet.obsidian.guide/troubleshooting/)
 
 Found a bug or want a feature? [Open an issue](https://github.com/chhoumann/notetweet_obsidian/issues).
+
+## Docs site
+
+The docs in `docs/` are a separate Astro and Starlight project with their own lockfile.
+Run `pnpm install` and `pnpm run dev` inside `docs/` to work on them.
+The theme in `docs/src/obsidian-guide-theme/` is synced from the shared obsidian.guide theme kit, so change it there rather than here.
