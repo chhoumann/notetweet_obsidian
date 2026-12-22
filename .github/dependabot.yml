@@ -62,9 +62,14 @@ updates:
       day: monday
     cooldown:
       default-days: 7
+    ignore:
+      # astro check (@astrojs/check) rejects TypeScript 7 and requires TS 6.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       docs:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
     # chore, not build: docs bumps must not cut a plugin release.
     commit-message:
       prefix: chore
