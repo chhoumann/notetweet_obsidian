@@ -1,5 +1,6 @@
 {
 	"extends": "astro/tsconfigs/strict",
+	"compilerOptions": { "paths": { "obsidian": ["./src/landing/obsidian-stub.ts"] } },
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist"]
 }

@@ -1,37 +1,51 @@
 ---
 title: NoteTweet
-description: Post tweets and threads to X from your Obsidian notes, with a thread composer, X-accurate character counts, image attachments, and credentials kept in Obsidian Secret Storage.
+description: An Obsidian plugin that posts tweets and threads to X from your notes, with a thread composer, X's own character counting, images, and support for several accounts.
 sidebar:
-  label: Overview
+  label: Home
 ---
 
 NoteTweet is an Obsidian plugin for posting to X (formerly Twitter).
-You write in your vault, and NoteTweet sends the text to X through your own X developer app.
+You draft in your vault, and NoteTweet publishes the text to X through your own X developer app.
 
-<img src="/screenshots/composer-thread.webp" alt="The NoteTweet composer with a three-post thread about reading notes. The first post has a bookshelf photo attached, and the third shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow dark:sl-hidden">
-<img src="/screenshots/composer-thread-dark.webp" alt="The NoteTweet composer with a three-post thread about reading notes. The first post has a bookshelf photo attached, and the third shows 18 characters left." width="688" height="760" loading="lazy" decoding="async" class="screenshot narrow light:sl-hidden">
+Before you install, check that you have an X developer app with OAuth 1.0a already turned on.
+X has disabled it for newly created apps and plans to retire it on March 31, 2027. [Getting started](/getting-started/#check-your-x-app-first) explains what to look for.
 
-## What you can do
+## Turn a note into a thread
 
-- Open the composer with **Post tweet** to write a single post or a thread, one card per post.
-- Post the text you have selected with **Post selection as tweet**.
-- Mark a thread in a note with `THREAD START` and `THREAD END`, then post it with **Post file as thread**.
-- Attach up to four images per post, from your vault or by pasting.
-- Let NoteTweet split long text into a thread at 280 characters, counted the way X counts them.
-- Delete what you just posted from the confirmation window.
-- Add a tag such as `#tweeted` to the note after a post goes live.
-- Post from more than one X account.
+Mark the thread in any note. Each `---` line starts the next post.
 
-## Before you start
+```markdown wrap
+THREAD START
 
-NoteTweet needs Obsidian 1.13.4 or later.
-It signs every request with your own X app's OAuth 1.0a keys, and X has disabled OAuth 1.0a for newly created apps.
-Read [Getting started](/getting-started/) before you install, so you know which X app you can use.
+I saved book highlights for ten years and never reread them. In March I moved them all into Obsidian. Here's what changed.
+![[bookshelf.png]]
 
-## Next steps
+---
 
-- [Getting started](/getting-started/): install NoteTweet, connect your X account, and post your first tweet.
-- [Posting tweets and threads](/posting-tweets-and-threads/): the composer, thread syntax, splitting, images, and tags.
-- [Scheduling](/scheduling/): post later through a scheduler you host yourself.
-- [Commands and settings](/commands-and-settings/): every command and setting with its default.
-- [Troubleshooting](/troubleshooting/): connection errors, failed posts, and image problems.
+One note per book. Highlights go in as I read, and each one links to the chapter it came from.
+
+THREAD END
+```
+
+Then run **NoteTweet: Post file as thread**, or select the thread and run **NoteTweet: Post tweet** to look it over first.
+
+## What else it does
+
+- The composer shows one card per post, where you can edit, reorder, and attach images.
+- Characters are counted the way X counts them. A link is always 23, and an emoji is 2.
+- Long text is split into posts at the end of a sentence.
+- Every post is checked and every image uploaded before the first post goes out.
+- If X stops a thread partway, you can continue it from the first unsent post.
+- A tag such as `#tweeted` can mark what you've posted in the note.
+- You can add several X accounts and pick one for each post.
+- Your X credentials stay in Obsidian's Secret Storage on your device.
+
+## Guides
+
+- [Getting started](/getting-started/): install NoteTweet, connect your X app, and send a first post.
+- [Posting tweets and threads](/posting-tweets-and-threads/): the composer, thread syntax, images, and tags.
+- [Using several X accounts](/accounts/): name them, set a default, and switch per post.
+- [Scheduling](/scheduling/): post later through a server you run.
+- [Commands and settings](/commands-and-settings/): every command and option with its default.
+- [Troubleshooting](/troubleshooting/): what each message means and how to fix it.

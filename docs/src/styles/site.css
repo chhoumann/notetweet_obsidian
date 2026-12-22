@@ -1,0 +1,119 @@
+/*
+ * NoteTweet's palette and type on top of obsidian-guide-theme: cobalt ink on
+ * cool paper, slate navy at night. `html:root` outranks the theme's `:root`,
+ * so the order the stylesheets load in doesn't matter.
+ */
+@import '@fontsource-variable/schibsted-grotesk/index.css';
+
+html:root,
+html:root[data-theme='dark'] {
+	--og-canvas: #0b131c;
+	--og-chrome: rgb(11 19 28 / 0.82);
+	--og-sidebar: #0d1621;
+	--og-surface: #111c28;
+	--og-raised: #15222f;
+	--og-well: #142130;
+	--og-well-strong: #1b2b3c;
+
+	--og-ink: #f1f6fa;
+	--og-ink-body: #c5d1dc;
+	--og-ink-2: #8fa1b3;
+	--og-ink-3: #7b8ea1;
+
+	--og-line: rgb(173 208 236 / 0.12);
+	--og-line-strong: rgb(173 208 236 / 0.2);
+
+	--og-accent: #4fb2f7;
+	--og-accent-strong: #97d2fb;
+	--og-accent-soft: rgb(56 168 245 / 0.12);
+	--og-accent-line: rgb(56 168 245 / 0.42);
+	--og-backdrop: rgb(4 9 14 / 0.66);
+
+	--nt-fill: #0b7bc1;
+	--nt-mark: rgb(56 168 245 / 0.2);
+}
+
+html:root[data-theme='light'] {
+	--og-canvas: #f8fafc;
+	--og-chrome: rgb(248 250 252 / 0.85);
+	--og-sidebar: #f8fafc;
+	--og-surface: #ffffff;
+	--og-raised: #ffffff;
+	--og-well: #edf2f7;
+	--og-well-strong: #e1e9f1;
+
+	--og-ink: #0d1b2a;
+	--og-ink-body: #2d3c4b;
+	--og-ink-2: #526375;
+	--og-ink-3: #64768a;
+
+	--og-line: rgb(13 40 66 / 0.11);
+	--og-line-strong: rgb(13 40 66 / 0.19);
+
+	--og-accent: #0a68a5;
+	--og-accent-strong: #084f7f;
+	--og-accent-soft: rgb(11 123 193 / 0.08);
+	--og-accent-line: rgb(11 123 193 / 0.36);
+	--og-backdrop: rgb(8 32 54 / 0.24);
+
+	--nt-fill: #0b7bc1;
+	--nt-mark: rgb(56 168 245 / 0.2);
+}
+
+html:root {
+	--nt-font-display: 'Schibsted Grotesk Variable', var(--og-font-sans);
+}
+
+/* Docs pages ---------------------------------------------------------------- */
+
+.og-title-row h1#_top {
+	font-family: var(--nt-font-display);
+	font-size: clamp(2.125rem, 1.6rem + 1.6vw, 2.75rem);
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.05;
+}
+
+html .sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+	font-family: var(--nt-font-display);
+	font-weight: 700;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.625rem;
+}
+
+/* Screenshots come in light and dark pairs. Starlight's light:sl-hidden and
+ * dark:sl-hidden classes pick one. Every shot is a 2x capture. */
+.sl-markdown-content img.shot {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-block: 1.5rem;
+	border-radius: 10px;
+	box-shadow:
+		0 0 0 1px var(--og-line-strong),
+		0 18px 36px -22px rgb(8 40 68 / 0.45);
+}
+:root[data-theme='light'] .sl-markdown-content img.light\:sl-hidden,
+:root[data-theme='dark'] .sl-markdown-content img.dark\:sl-hidden {
+	display: none;
+}
+
+/* On phones, tables wrap to fit instead of scrolling sideways. */
+@media (max-width: 40rem) {
+	html .sl-markdown-content .og-table table:has(th:nth-child(3)) {
+		min-width: 0;
+	}
+	html .sl-markdown-content .og-table table {
+		font-size: 0.8125rem;
+	}
+	html .sl-markdown-content .og-table :is(th, td),
+	html .sl-markdown-content .og-table :is(th, td):is(:first-child, :last-child) {
+		padding: 0.5625rem 0.5rem;
+	}
+	html .sl-markdown-content .og-table td code {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}

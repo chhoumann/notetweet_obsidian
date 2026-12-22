@@ -1,0 +1,45 @@
+---
+interface Props {
+	/** File name in /screenshots without the -dark suffix or extension. */
+	name: string;
+	alt: string;
+	width: number;
+	height: number;
+	/** A closer crop for phones, where a full window is too small to read. */
+	phone?: { name: string; width: number; height: number };
+}
+
+const { name, alt, width, height, phone } = Astro.props;
+const shared = { alt, width, height, loading: 'lazy', decoding: 'async' } as const;
+---
+
+{
+	[
+		['', 'only-light'],
+		['-dark', 'only-dark'],
+	].map(([suffix, only]) => (
+		<picture>
+			{phone && (
+				<source
+					media="(max-width: 40rem)"
+					srcset={`/screenshots/${phone.name}${suffix}.webp`}
+					width={phone.width}
+					height={phone.height}
+				/>
+			)}
+			<img class:list={['shot', only]} src={`/screenshots/${name}${suffix}.webp`} {...shared} />
+		</picture>
+	))
+}
+
+<style>
+	.shot {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+		box-shadow:
+			0 0 0 1px var(--og-line-strong),
+			0 28px 56px -32px rgb(6 40 70 / 0.5);
+	}
+</style>
