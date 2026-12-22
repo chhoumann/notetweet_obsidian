@@ -74,3 +74,11 @@ export const plane = [
 	'<path d="M124 0 48 102 64 73Z" fill="#4b9bd3"/>',
 	'<path d="M124 0 60 70 98 104Z" fill="#d9eefc"/>',
 ].join('');
+
+/** The shared NoteTweet mark from obsidian.guide, in its shades for a blue background. `public/icon.svg` has the standard ones. */
+export const mark = [
+	'<path fill="#4db7f6" d="M45 3L31 5L16.5 16.5L9 33L15 39L30 34L40 18Z"/>',
+	'<path fill="#bfe2fa" d="M45 3L31 5L16.5 16.5L9 33L12 36Z"/>',
+	'<path fill="#1ca0e1" d="M9 33L15 39L3 45Z"/>',
+	'<path fill="#4db7f6" d="M3 45L9 42H34.5V46.5H3Z"/>',
+].join('');

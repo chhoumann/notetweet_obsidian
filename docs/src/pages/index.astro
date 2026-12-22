@@ -6,13 +6,12 @@ import displayFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-
 import textFont from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import { getEntry } from 'astro:content';
 import site from 'virtual:obsidian-guide/site';
-import { brandMarks } from '../obsidian-guide-theme/lib/brand';
 import OgIcon from '../obsidian-guide-theme/components/OgIcon.astro';
 import Search from '../obsidian-guide-theme/components/Search.astro';
 import ThemeToggle from '../obsidian-guide-theme/components/ThemeToggle.astro';
 import Playground from '../landing/Playground.astro';
 import Shot from '../landing/Shot.astro';
-import { cloud, horizon, plane } from '../landing/sky';
+import { cloud, horizon, mark, plane } from '../landing/sky';
 
 const { title, description } = (await getEntry('docs', 'index'))!.data;
 
@@ -25,7 +24,6 @@ const guides = [
 	['/troubleshooting/', 'Troubleshooting', 'What each message means and how to fix it.'],
 ];
 
-const mark = brandMarks.notetweet;
 const url = `${site.siteUrl}/`;
 ---
 
@@ -66,7 +64,7 @@ const url = `${site.siteUrl}/`;
 			</div>
 			<header class="top wrap">
 				<a class="brand" href="/" translate="no">
-					<svg viewBox={mark.viewBox} fill="none" aria-hidden="true" set:html={mark.body} />
+					<svg viewBox="0 0 48 48" aria-hidden="true" set:html={mark} />
 					NoteTweet
 				</a>
 				<nav aria-label="Main">
@@ -88,10 +86,6 @@ const url = `${site.siteUrl}/`;
 						<a class="primary" href="/getting-started/">Get started</a>
 						<a class="secondary" href="https://community.obsidian.md/plugins/notetweet">View in the plugin directory</a>
 					</div>
-					<p class="need">
-						<strong>Works only with an X developer app you already have.</strong> New X apps can't connect.{' '}
-						<a href="#can-you-use-it">Can you use it?</a>
-					</p>
 				</div>
 				<Playground>
 					<svg class="flight" viewBox="0 0 560 130" fill="none" aria-hidden="true">
@@ -487,7 +481,7 @@ const url = `${site.siteUrl}/`;
 		padding-top: 1.25rem;
 	}
 	.lede {
-		padding-top: 2.5rem;
+		padding-top: 4.75rem;
 	}
 	h1 {
 		font-size: clamp(2.5rem, 1.3rem + 5vw, 3.75rem);
@@ -520,25 +514,18 @@ const url = `${site.siteUrl}/`;
 		line-height: 1.2;
 		text-decoration: none;
 	}
-	.sky :is(.secondary, .need a) {
+	.secondary {
 		color: #fff;
 		font-weight: 550;
 		text-decoration-color: rgb(255 255 255 / 0.55);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.25em;
 	}
-	.lede .need {
-		max-width: 28rem;
-		margin-top: 1.625rem;
-	}
-	.need strong {
-		font-weight: 700;
-	}
 	@media (hover: hover) and (pointer: fine) {
 		.primary:hover {
 			background: #e3f3ff;
 		}
-		.sky :is(.secondary, .need a):hover {
+		.secondary:hover {
 			text-decoration-color: #fff;
 		}
 	}
@@ -771,6 +758,9 @@ const url = `${site.siteUrl}/`;
 		.hero {
 			grid-template-columns: minmax(0, 42rem);
 			justify-content: center;
+		}
+		.lede {
+			padding-top: 2.5rem;
 		}
 		.flight,
 		.c1,
