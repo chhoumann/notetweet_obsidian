@@ -19,7 +19,7 @@ const site = createObsidianDocsConfig({
 			label: 'Use NoteTweet',
 			items: ['posting-tweets-and-threads', 'accounts', 'scheduling'],
 		},
-		{ label: 'Reference', items: ['commands-and-settings', 'troubleshooting'] },
+		{ label: 'Reference', items: ['commands-and-settings', 'limits', 'troubleshooting'] },
 	],
 	head: [
 		{ tag: 'meta', attrs: { property: 'og:image', content: 'https://notetweet.obsidian.guide/og.png' } },

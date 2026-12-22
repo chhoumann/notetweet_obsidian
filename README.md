@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero-light.svg">
-    <img src="docs/readme/hero-light.svg" width="100%" alt="NoteTweet. Write it in a note. Post it as a thread.">
+    <img src="docs/readme/hero-light.svg" width="100%" alt="NoteTweet for Obsidian. Write it in a note. Post it as a thread.">
   </picture>
 </h1>
 
@@ -13,13 +13,15 @@ NoteTweet is an [Obsidian](https://obsidian.md) plugin for posting to X (formerl
 [Quickstart](#quickstart) · [Write a thread](#write-a-thread) · [What it does](#what-it-does) · [Help](#help)
 
 > [!IMPORTANT]
-> You need an X developer app that **already has OAuth 1.0a turned on**. X has [disabled OAuth 1.0a for newly created apps](https://docs.x.com/fundamentals/developer-apps) and plans to retire it on March 31, 2027. NoteTweet doesn't support OAuth 2.0, so it can't connect to a new app.
+> NoteTweet works only with an X developer app you **already have**. New X apps can't connect.
+>
+> It signs in with OAuth 1.0a, which X has [switched off for new apps](https://docs.x.com/fundamentals/developer-apps) and plans to retire for every app on March 31, 2027. If your app shows an API Key and an Access Token, you're set.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/obsidian-composer-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/obsidian-composer.webp">
-    <img src="docs/public/screenshots/obsidian-composer.webp" width="860" alt="The NoteTweet composer open over a note in Obsidian, with one card for each of three posts. The first has a bookshelf image attached and the last shows 24 characters left.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/composer-thread-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/composer-thread.webp">
+    <img src="docs/public/screenshots/composer-thread.webp" width="560" alt="The NoteTweet composer in Obsidian with one card for each of three posts. The first has a bookshelf image attached.">
   </picture>
 </p>
 
@@ -43,12 +45,12 @@ Put this anywhere in a note. Each `---` starts the next post.
 ```markdown
 THREAD START
 
-I saved book highlights for ten years and never reread them. In March I moved them all into Obsidian. Here's what changed.
+I saved book highlights for ten years and never reread one. In March I moved them all into Obsidian.
 ![[bookshelf.png]]
 
 ---
 
-One note per book. Highlights go in as I read, and each one links to the chapter it came from.
+One note per book. Each quote links to the chapter it came from.
 
 THREAD END
 ```
@@ -71,7 +73,7 @@ Run **NoteTweet: Post file as thread** to publish it right away. To review it fi
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/tweet-tag-note-dark.webp">
     <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/tweet-tag-note.webp">
-    <img src="docs/public/screenshots/tweet-tag-note.webp" width="680" alt="A note after posting. A blue #tweeted tag follows each of the three posts.">
+    <img src="docs/public/screenshots/tweet-tag-note.webp" width="560" alt="Two posts in a note after posting, each followed by a blue #tweeted tag.">
   </picture>
 </p>
 

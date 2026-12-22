@@ -18,12 +18,12 @@ Mark the thread in any note. Each `---` line starts the next post.
 ```markdown wrap
 THREAD START
 
-I saved book highlights for ten years and never reread them. In March I moved them all into Obsidian. Here's what changed.
+I saved book highlights for ten years and never reread one. In March I moved them all into Obsidian.
 ![[bookshelf.png]]
 
 ---
 
-One note per book. Highlights go in as I read, and each one links to the chapter it came from.
+One note per book. Each quote links to the chapter it came from.
 
 THREAD END
 ```
@@ -47,5 +47,6 @@ Then run **NoteTweet: Post file as thread**, or select the thread and run **Note
 - [Posting tweets and threads](/posting-tweets-and-threads/): the composer, thread syntax, images, and tags.
 - [Using several X accounts](/accounts/): name them, set a default, and switch per post.
 - [Scheduling](/scheduling/): post later through a server you run.
+- [Limits and counting](/limits/): character counts, splitting, and image sizes.
 - [Commands and settings](/commands-and-settings/): every command and option with its default.
 - [Troubleshooting](/troubleshooting/): what each message means and how to fix it.

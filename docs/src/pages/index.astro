@@ -10,89 +10,22 @@ import { brandMarks } from '../obsidian-guide-theme/lib/brand';
 import OgIcon from '../obsidian-guide-theme/components/OgIcon.astro';
 import Search from '../obsidian-guide-theme/components/Search.astro';
 import ThemeToggle from '../obsidian-guide-theme/components/ThemeToggle.astro';
-import { analyzeTweetText } from '../../../src/textAnalysis';
 import Playground from '../landing/Playground.astro';
-import { counter } from '../landing/preview';
 import Shot from '../landing/Shot.astro';
-import { cloud, horizon } from '../landing/sky';
+import { cloud, horizon, plane } from '../landing/sky';
 
 const { title, description } = (await getEntry('docs', 'index'))!.data;
 
-const steps = [
-	{
-		title: 'Draft it in any note',
-		body: 'Put THREAD START above the first post and THREAD END below the last. A line with --- starts the next one. Image embeds become attachments. Whatever else is in the note stays in the note.',
-		shot: {
-			name: 'thread-note',
-			alt: 'A note in Obsidian. Between THREAD START and THREAD END are three posts, the first with a bookshelf image, separated by lines.',
-			width: 900,
-			height: 810,
-		},
-	},
-	{
-		title: 'Look it over in the composer',
-		body: 'Select the thread, run Post tweet, and every post gets a card. Edit the text, change the order, add images from your vault, and choose which X account it goes out from.',
-		wide: true,
-		shot: {
-			name: 'obsidian-composer',
-			alt: 'The Compose post window over a note, with Post from set to Personal and three numbered cards. The last card shows 24 characters left.',
-			width: 1360,
-			height: 980,
-			phone: { name: 'composer-thread', width: 640, height: 710 },
-		},
-	},
-	{
-		title: 'Send it in one go',
-		body: "NoteTweet checks every post and uploads every image before the first one goes out. If X stops the thread partway, the composer holds on to the rest so you can continue it. Second thoughts? There's a Delete button.",
-		shot: {
-			name: 'posted-confirmation',
-			alt: 'The Your tweets are live! window with a link to each of three posts and the buttons Delete and Great!',
-			width: 560,
-			height: 247,
-		},
-	},
-	{
-		title: "See what you've already used",
-		body: 'Set a tag such as #tweeted and NoteTweet adds it after the text that went live. When you come back to the note in six months, you can tell which lines have been out in the world.',
-		shot: {
-			name: 'tweet-tag-note',
-			alt: 'The same kind of note after posting. A blue #tweeted tag follows each of the three posts.',
-			width: 900,
-			height: 610,
-		},
-	},
-	{
-		title: 'Keep your keys on your device',
-		body: "X credentials go in Obsidian's Secret Storage, not in the plugin's settings file, so they don't travel with a synced vault. Add an account for each voice you write in.",
-		shot: {
-			name: 'settings-account',
-			alt: 'NoteTweet settings. Personal is the default account, its Connection reads Connected to X, and its four credentials are linked and masked.',
-			width: 717,
-			height: 794,
-		},
-	},
-].map((step) => {
-	const length = analyzeTweetText(`${step.title}\n\n${step.body}`).weightedLength;
-	if (length > 280) throw new Error(`Landing step "${step.title}" is ${length} characters. Each must fit in a post.`);
-	return { ...step, length };
-});
-
 const guides = [
-	['/getting-started/', 'Getting started', 'Install it, connect your X app, send a first post.'],
+	['/getting-started/', 'Getting started', 'Connect your X app and send a first post.'],
 	['/posting-tweets-and-threads/', 'Posting tweets and threads', 'The composer, thread syntax, images, and tags.'],
-	['/accounts/', 'Using several X accounts', 'Name them, set a default, switch per post.'],
+	['/accounts/', 'Using several X accounts', 'Set a default and switch per post.'],
 	['/scheduling/', 'Scheduling', 'Post later through a server you run.'],
-	['/commands-and-settings/', 'Commands and settings', 'Every command and option with its default.'],
+	['/commands-and-settings/', 'Commands and settings', 'Every command and option.'],
 	['/troubleshooting/', 'Troubleshooting', 'What each message means and how to fix it.'],
 ];
 
 const mark = brandMarks.notetweet;
-const plane = [
-	'<path d="M124 0 0 46 40 62Z" fill="#fff"/>',
-	'<path d="M124 0 40 62 48 102Z" fill="#79bdec"/>',
-	'<path d="M124 0 48 102 64 73Z" fill="#4b9bd3"/>',
-	'<path d="M124 0 60 70 98 104Z" fill="#d9eefc"/>',
-].join('');
 const url = `${site.siteUrl}/`;
 ---
 
@@ -127,11 +60,9 @@ const url = `${site.siteUrl}/`;
 		<a class="skip" href="#main">Skip to content</a>
 		<div class="sky">
 			<div class="clouds" aria-hidden="true">
-				<div class="cloud c1" set:html={cloud(29, 520, 8)} />
-				<div class="cloud c2" set:html={cloud(71, 360, 6)} />
-				<div class="cloud c3" set:html={cloud(1234, 640, 9)} />
-				<div class="cloud c4" set:html={cloud(88, 300, 5)} />
-				<div class="cloud c5" set:html={cloud(512, 440, 4)} />
+				<div class="c1" set:html={cloud('tall')} />
+				<div class="c2" set:html={cloud('flat')} />
+				<div class="c3" set:html={cloud('flat')} />
 			</div>
 			<header class="top wrap">
 				<a class="brand" href="/" translate="no">
@@ -150,88 +81,131 @@ const url = `${site.siteUrl}/`;
 				<div class="lede">
 					<h1>Write it in a note. <br />Post it as a thread.</h1>
 					<p>
-						NoteTweet is an Obsidian plugin. It turns the thread you drafted in Markdown into posts, checks that each
-						one fits, and publishes them to X from your account.
+						NoteTweet is an Obsidian plugin. It turns the thread you drafted in Markdown into posts, checks that each one
+						fits, and publishes them to X.
 					</p>
 					<div class="actions">
 						<a class="primary" href="/getting-started/">Get started</a>
-						<svg class="small-plane" viewBox="0 0 124 104" aria-hidden="true" set:html={plane} />
 						<a class="secondary" href="https://community.obsidian.md/plugins/notetweet">View in the plugin directory</a>
 					</div>
 					<p class="need">
-						You need an X developer app that already has OAuth 1.0a. <a href="#before-you-install">Check yours first</a>
+						<strong>Works only with an X developer app you already have.</strong> New X apps can't connect.{' '}
+						<a href="#can-you-use-it">Can you use it?</a>
 					</p>
 				</div>
 				<Playground>
-					<svg class="flight" viewBox="0 0 560 545" fill="none" aria-hidden="true">
+					<svg class="flight" viewBox="0 0 560 130" fill="none" aria-hidden="true">
 						<path
-							class="trail"
-							d="M1 545V452C1 332 62 262 150 262C246 262 270 384 194 384C116 384 118 206 236 142C292 112 344 104 392 84"
-							pathLength="1"></path>
-						<g transform="translate(350 20)" set:html={plane} />
+							d="M559 0V14C559 84 505 110 430 110C330 110 262 96 262 48C262 14 286 0 308 0C336 0 346 24 332 48C308 90 200 114 122 92C44 70 34 -16 92 -56"
+						></path>
+						<g class="plane"><g transform="translate(52 -118)" set:html={plane} /></g>
 					</svg>
 				</Playground>
-				<p class="aside">
-					Go ahead, edit the note. The thread is built by NoteTweet's own parser and character counter, running in your
-					browser.
-				</p>
 			</main>
-			<div class="horizon" aria-hidden="true" set:html={horizon(7)} />
+			<div class="horizon" aria-hidden="true" set:html={horizon()} />
 		</div>
 
-		<section class="wrap steps" aria-label="How it works">
-			<ol>
-				{
-					steps.map(({ title, body, shot, wide, length }, index) => (
-						<li class:list={{ wide }}>
-							<span class="node" aria-hidden="true">
-								{index + 1}
-							</span>
-							<div class="text">
-								<h2>{title}</h2>
-								<p>{body}</p>
-								<div class="length" title="Weighted length on X" set:html={counter(length)} />
-							</div>
-							<div class="figure">
-								<Shot {...shot} />
-							</div>
-						</li>
-					))
-				}
-			</ol>
-			<p class="coda">This page is a thread too. Every step above fits in one post, counted by NoteTweet.</p>
-		</section>
-
-		<section class="before" id="before-you-install">
-			<div class="wrap">
-				<h2>Check your X app before you install</h2>
-				<div class="before-body">
-					<p class="intro">
-						NoteTweet signs in to X with OAuth 1.0a. X has switched that off for newly created apps and plans to retire
-						it on March 31, 2027, so the plugin depends on an app you already have.{' '}
-						<a href="https://docs.x.com/fundamentals/developer-apps">Read X's notice</a>
+		<section class="wrap fit" id="can-you-use-it">
+			<h2>Can you use it?</h2>
+			<div class="answers">
+				<div>
+					<h3>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7"></path></svg>
+						Yes, with an app you already have
+					</h3>
+					<p>
+						Your X developer app shows an <strong>API Key</strong> and an <strong>Access Token</strong>. Set it to Read and write, and NoteTweet can post with it.
 					</p>
-					<dl>
-						<div>
-							<dt>You have an app with OAuth 1.0a on</dt>
-							<dd>
-								NoteTweet works. Set the app to Read and write, then follow <a href="/getting-started/">Getting started</a>.
-							</dd>
-						</div>
-						<div>
-							<dt>You would be creating a new app</dt>
-							<dd>NoteTweet can't connect to it. X only gives new apps OAuth 2.0.</dd>
-						</div>
-						<div>
-							<dt>What it costs</dt>
-							<dd>
-								The plugin is free. X bills your developer account for each post: $0.015, or $0.20 with a link, as of
-								December 2026. <a href="https://docs.x.com/x-api/getting-started/pricing">X API pricing</a>
-							</dd>
-						</div>
-					</dl>
+				</div>
+				<div>
+					<h3>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"></path></svg>
+						No, with a new app
+					</h3>
+					<p>
+						NoteTweet signs in with a method called OAuth 1.0a. X has switched it off for new apps, which only show a{' '}
+						<strong>Client ID</strong>.
+					</p>
 				</div>
 			</div>
+			<ul>
+				<li>
+					<strong>It has an end date.</strong> X plans to retire this sign-in method for every app on March 31, 2027.{' '}
+					<a href="https://docs.x.com/fundamentals/developer-apps">X's notice</a>
+				</li>
+				<li>
+					<strong>X charges per post.</strong> As of December 2026 it's $0.015, or $0.20 with a link. NoteTweet itself is
+					free. <a href="https://docs.x.com/x-api/getting-started/pricing">X's pricing</a>
+				</li>
+			</ul>
+		</section>
+
+		<section class="beats">
+			<div class="wrap">
+				<h2>From your note to X in three steps</h2>
+				<ol>
+					<li>
+						<div class="text">
+							<span class="node" aria-hidden="true">1</span>
+							<h3>Review it in the composer</h3>
+							<p>
+								Select the thread and run <strong>Post tweet</strong>. Every post gets a card you can edit, move, or add
+								images to.
+							</p>
+						</div>
+						<Shot
+							name="composer-thread"
+							alt="The Compose post window in Obsidian. Post from is set to Personal, and three numbered cards hold the thread. The first has a bookshelf image attached."
+							size={[640, 645]}
+							phone={[366, 724]}
+							modal
+						/>
+					</li>
+					<li>
+						<div class="text">
+							<span class="node" aria-hidden="true">2</span>
+							<h3>It's live</h3>
+							<p>You get a link to each post, and a <strong>Delete</strong> button in case you spot a typo.</p>
+						</div>
+						<Shot
+							name="posted-confirmation"
+							alt="The Your tweets are live! window with a link to each of the three posts and the buttons Delete and Great!"
+							size={[560, 228]}
+							phone={[366, 286]}
+							modal
+						/>
+					</li>
+					<li>
+						<div class="text">
+							<span class="node" aria-hidden="true">3</span>
+							<h3>Your note remembers</h3>
+							<p>Set a tag such as #tweeted and NoteTweet adds it after the text you've posted.</p>
+						</div>
+						<Shot
+							name="tweet-tag-note"
+							alt="The second and third post in the note, each followed by a blue #tweeted tag."
+							size={[588, 204]}
+							phone={[358, 204]}
+						/>
+					</li>
+				</ol>
+			</div>
+		</section>
+
+		<section class="wrap keys">
+			<div>
+				<h2>Your keys stay on your device</h2>
+				<p>
+					X credentials go in Obsidian's Secret Storage. They aren't in the plugin's settings file, so syncing your vault
+					doesn't copy them anywhere.
+				</p>
+			</div>
+			<Shot
+				name="settings-keys"
+				alt="Two rows from NoteTweet settings, API key and API secret, each showing a masked value."
+				size={[673, 138]}
+				phone={[308, 195]}
+			/>
 		</section>
 
 		<nav class="wrap guides" aria-label="Guides">
@@ -241,8 +215,11 @@ const url = `${site.siteUrl}/`;
 					guides.map(([href, name, about]) => (
 						<li>
 							<a href={href}>
-								<strong>{name}</strong>
-								<span>{about}</span>
+								<span>
+									<strong>{name}</strong>
+									{about}
+								</span>
+								<OgIcon name="arrowRight" />
 							</a>
 						</li>
 					))
@@ -250,14 +227,22 @@ const url = `${site.siteUrl}/`;
 			</ul>
 		</nav>
 
-		<footer class="foot">
+		<footer class="close">
+			<div class="clouds" aria-hidden="true">
+				<div class="c4" set:html={cloud('tall')} />
+				<div class="c5" set:html={cloud('flat')} />
+			</div>
 			<div class="wrap">
-				<span>NoteTweet is open source under the MIT license.</span>
-				<nav aria-label="Footer">
-					<a href={site.repoUrl}>GitHub</a>
-					<a href="/llms.txt">llms.txt</a>
-					<a href="https://obsidian.guide/">More plugins at obsidian.guide</a>
-				</nav>
+				<h2>Start with a note you already have</h2>
+				<a class="primary" href="/getting-started/">Get started</a>
+				<div class="foot">
+					<span>Open source under the MIT license.</span>
+					<nav aria-label="Footer">
+						<a href={site.repoUrl}>GitHub</a>
+						<a href="/llms.txt">llms.txt</a>
+						<a href="https://obsidian.guide/">More plugins at obsidian.guide</a>
+					</nav>
+				</div>
 			</div>
 		</footer>
 	</body>
@@ -267,16 +252,18 @@ const url = `${site.siteUrl}/`;
 	:global(:root) {
 		--sky-top: #084c80;
 		--sky-mid: #0b7bc1;
-		--sky-low: #3ba6ee;
-		--cloud: #ffffff;
-		--cloud-opacity: 0.2;
+		--sky-low: #2f9ce6;
+		--cloud: rgb(255 255 255 / 0.15);
+		--cloud-far: #8fcbf5;
+		--cloud-writing: #d3e6f5;
 	}
 	:global(:root[data-theme='dark']) {
-		--sky-top: #04182a;
-		--sky-mid: #08365a;
-		--sky-low: #0d5a90;
-		--cloud: #8fd0fb;
-		--cloud-opacity: 0.11;
+		--sky-top: #051a2c;
+		--sky-mid: #083355;
+		--sky-low: #0e5688;
+		--cloud: rgb(122 190 236 / 0.13);
+		--cloud-far: #1f6a9f;
+		--cloud-writing: #1d3b54;
 	}
 	:global(:root[data-theme='light'] .only-dark),
 	:global(:root[data-theme='dark'] .only-light) {
@@ -304,10 +291,43 @@ const url = `${site.siteUrl}/`;
 	}
 
 	h1,
-	h2 {
+	h2,
+	h3 {
 		margin: 0;
 		font-family: var(--nt-font-display);
 		text-wrap: balance;
+	}
+	h2 {
+		color: var(--og-ink);
+		font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+		font-weight: 740;
+		letter-spacing: -0.026em;
+		line-height: 1.08;
+	}
+	h3 {
+		color: var(--og-ink);
+		font-size: 1.4375rem;
+		font-weight: 700;
+		letter-spacing: -0.018em;
+		line-height: 1.2;
+	}
+	section p {
+		margin: 0;
+		text-wrap: pretty;
+	}
+	section strong {
+		color: var(--og-ink);
+		font-weight: 650;
+	}
+	section a {
+		color: var(--og-accent);
+		font-weight: 550;
+		text-decoration-color: var(--og-accent-line);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+	section a:hover {
+		text-decoration-color: currentColor;
 	}
 
 	.skip {
@@ -326,15 +346,23 @@ const url = `${site.siteUrl}/`;
 
 	/* Sky --------------------------------------------------------------------- */
 
-	.sky {
+	.sky,
+	.close {
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		padding-bottom: 8.5rem;
-		background: linear-gradient(var(--sky-top), var(--sky-mid) 34rem, var(--sky-mid) calc(100% - 9rem), var(--sky-low));
 		color: #fff;
 	}
-	.sky :focus-visible {
+	.sky {
+		padding-bottom: 13rem;
+		background: linear-gradient(
+			var(--sky-top),
+			var(--sky-mid) 40rem,
+			var(--sky-mid) calc(100% - 13rem),
+			var(--sky-low) calc(100% - 3rem)
+		);
+	}
+	:is(.sky, .close) :focus-visible {
 		outline-color: #fff;
 	}
 
@@ -343,51 +371,48 @@ const url = `${site.siteUrl}/`;
 		z-index: -1;
 		inset: 0;
 		color: var(--cloud);
-		opacity: var(--cloud-opacity);
 	}
-	.cloud {
+	.clouds div {
 		position: absolute;
 	}
-	.cloud :global(svg) {
+	.clouds :global(svg) {
 		display: block;
 		width: 100%;
 	}
 	.c1 {
-		top: 7.5rem;
-		left: calc(50% + 21rem);
-		width: 32rem;
+		top: 38rem;
+		left: calc(50% - 47rem);
+		width: 30rem;
 	}
 	.c2 {
-		top: 25rem;
-		left: calc(50% + 25rem);
-		width: 21rem;
+		top: 6rem;
+		left: calc(50% + 33rem);
+		width: 22rem;
 	}
 	.c3 {
-		top: 21rem;
-		left: calc(50% - 82rem);
-		width: 40rem;
-	}
-	.c4 {
-		top: 43rem;
-		left: calc(50% + 38rem);
-		width: 20rem;
-	}
-	.c5 {
-		bottom: 5.75rem;
-		left: calc(50% + 8rem);
-		width: 27rem;
+		top: 44rem;
+		left: calc(50% + 42rem);
+		width: 24rem;
 	}
 
 	.horizon {
 		position: absolute;
 		inset: auto 0 -1px;
-		height: 5.25rem;
-		color: var(--og-canvas);
+		height: 10.25rem;
 	}
 	.horizon :global(svg) {
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+	.horizon :global(.far) {
+		fill: var(--cloud-far);
+	}
+	.horizon :global(.near) {
+		fill: var(--og-canvas);
+	}
+	.horizon :global(.writing) {
+		fill: var(--cloud-writing);
 	}
 
 	/* Header ------------------------------------------------------------------ */
@@ -396,7 +421,7 @@ const url = `${site.siteUrl}/`;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 1.25rem;
+		padding-block: 1.125rem;
 	}
 	.brand {
 		display: inline-flex;
@@ -404,7 +429,7 @@ const url = `${site.siteUrl}/`;
 		gap: 0.625rem;
 		color: #fff;
 		font: 700 1.3125rem/1 var(--nt-font-display);
-		letter-spacing: -0.02em;
+		letter-spacing: -0.012em;
 		text-decoration: none;
 	}
 	.brand svg {
@@ -454,23 +479,27 @@ const url = `${site.siteUrl}/`;
 	/* Hero -------------------------------------------------------------------- */
 
 	.hero {
-		position: relative;
-		padding-top: 3.75rem;
+		display: grid;
+		grid-template-columns: minmax(0, 33rem) minmax(0, 40rem);
+		justify-content: space-between;
+		gap: 2.5rem;
+		align-items: start;
+		padding-top: 1.25rem;
 	}
 	.lede {
-		max-width: 46rem;
-		margin-bottom: 4rem;
+		padding-top: 2.5rem;
 	}
 	h1 {
-		font-size: clamp(2.625rem, 1.2rem + 5.2vw, 5.25rem);
+		font-size: clamp(2.5rem, 1.3rem + 5vw, 3.75rem);
 		font-weight: 780;
-		letter-spacing: -0.042em;
-		line-height: 0.98;
+		letter-spacing: -0.028em;
+		line-height: 1.04;
+		word-spacing: 0.04em;
 	}
 	.lede p {
-		max-width: 35rem;
-		margin: 1.5rem 0 0;
-		font-size: 1.1875rem;
+		max-width: 31rem;
+		margin: 1.25rem 0 0;
+		font-size: 1.125rem;
 		line-height: 1.5;
 		text-wrap: pretty;
 	}
@@ -479,9 +508,10 @@ const url = `${site.siteUrl}/`;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem 1.5rem;
-		margin-top: 1.875rem;
+		margin-top: 1.625rem;
 	}
 	.primary {
+		display: inline-block;
 		padding: 0.9375rem 1.5rem;
 		border-radius: 10px;
 		background: #fff;
@@ -493,14 +523,16 @@ const url = `${site.siteUrl}/`;
 	.sky :is(.secondary, .need a) {
 		color: #fff;
 		font-weight: 550;
-		text-decoration-color: rgb(255 255 255 / 0.5);
+		text-decoration-color: rgb(255 255 255 / 0.55);
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.25em;
 	}
 	.lede .need {
-		max-width: none;
-		margin-top: 1.375rem;
-		font-size: 0.9375rem;
+		max-width: 28rem;
+		margin-top: 1.625rem;
+	}
+	.need strong {
+		font-weight: 700;
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.primary:hover {
@@ -511,174 +543,155 @@ const url = `${site.siteUrl}/`;
 		}
 	}
 
-	/* Sits in the thread column, so the trail always ends on the first post's number. */
+	/* The thread leaves the last post and becomes the plane's trail. */
 	.flight {
 		position: absolute;
 		z-index: -1;
-		bottom: calc(100% - 4.25rem);
-		left: calc(1rem - 1px);
+		top: calc(100% - 1px);
+		right: calc(100% - 1rem);
 		width: 35rem;
 		overflow: visible;
 		pointer-events: none;
 	}
-	.small-plane {
+	.flight > path {
+		stroke: var(--nt-thread);
+		stroke-width: 2;
+	}
+	.plane {
+		transition:
+			transform 1.1s cubic-bezier(0.5, 0, 0.7, 0.4) 500ms,
+			opacity 300ms ease 1.4s;
+	}
+	:global(nt-playground[data-posted]) .plane {
+		transform: translate(30rem, -44rem);
+		opacity: 0;
+	}
+	:global(nt-playground[data-stopped]) .flight {
 		display: none;
 	}
-	.trail {
-		stroke: rgb(255 255 255 / 0.62);
-		stroke-width: 2;
-		stroke-dasharray: 1;
-		animation: draw 1.4s cubic-bezier(0.5, 0, 0.2, 1) both;
-	}
-	@keyframes draw {
-		from {
-			stroke-dashoffset: 1;
-		}
-	}
 
-	.aside {
-		max-width: 34rem;
-		margin: 1.25rem 0 0;
-		font-size: 0.9375rem;
-	}
+	/* Can you use it? ---------------------------------------------------------- */
 
-	/* The page as a thread ---------------------------------------------------- */
-
-	.steps {
-		padding-top: 5rem;
+	.fit {
+		padding-top: 4.5rem;
+		scroll-margin-top: 0;
 	}
-	.steps ol {
-		margin: 0;
+	.answers {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+		margin-top: 2rem;
+	}
+	.answers > div {
+		padding: 1.75rem 2rem 1.875rem;
+		border-radius: 16px;
+		background: var(--og-accent-soft);
+	}
+	.answers > div + div {
+		background: var(--og-well);
+	}
+	.answers h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+	}
+	.answers h3 svg {
+		flex: none;
+		width: 1.5rem;
+		fill: none;
+		stroke: var(--og-accent);
+		stroke-width: 3;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.answers > div + div svg {
+		stroke: var(--og-danger);
+	}
+	.answers p {
+		margin-top: 0.75rem;
+	}
+	.fit ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+		margin: 1.75rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
-	.steps li {
-		position: relative;
-		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 23rem) minmax(0, 1fr);
-		gap: 0 1.75rem;
-		padding-bottom: 7rem;
+	.fit li {
+		padding-inline: 2rem;
 	}
-	.steps li::before {
-		content: '';
-		position: absolute;
-		inset: 2.5rem auto 0 calc(1.25rem - 1px);
-		width: 2px;
-		background: var(--og-accent-line);
+
+	/* Three steps ---------------------------------------------------------------- */
+
+	.beats {
+		margin-top: 6.5rem;
+	}
+	.beats ol {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		gap: 3.5rem 5rem;
+		margin: 3rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.beats li:first-child {
+		grid-row: 1 / span 2;
+	}
+	.beats .text {
+		position: relative;
+		margin-bottom: 1.625rem;
+		padding-inline-start: 3.25rem;
+	}
+	.beats .text p {
+		margin-top: 0.375rem;
 	}
 	.node {
-		position: relative;
+		position: absolute;
+		top: -0.25rem;
+		left: 0;
 		display: grid;
-		width: 2.5rem;
-		height: 2.5rem;
+		width: 2.25rem;
+		height: 2.25rem;
 		place-items: center;
 		border-radius: 50%;
-		background: var(--nt-fill);
+		background: #0b7bc1;
 		color: #fff;
 		font: 700 1.0625rem/1 var(--nt-font-display);
 	}
-	.steps h2,
-	.before h2,
-	.guides h2 {
-		color: var(--og-ink);
-		font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
-		font-weight: 730;
-		letter-spacing: -0.032em;
-		line-height: 1.06;
-	}
-	.text p {
-		margin: 1rem 0 0;
-		text-wrap: pretty;
-	}
-	.length {
-		margin-top: 1rem;
-	}
-	.figure {
-		padding-inline-start: 2rem;
-	}
-	.steps li:nth-child(3) .figure {
-		max-width: 38rem;
-	}
-	.steps li:nth-child(5) .figure {
-		max-width: 40rem;
-	}
-	.wide .text {
-		grid-column: 2 / -1;
-		max-width: 38rem;
-	}
-	.wide .figure {
-		grid-column: 2 / -1;
-		margin-top: 2.5rem;
-		padding: 0;
-	}
-	.coda {
-		margin: 0 0 0 4.25rem;
-		color: var(--og-ink-2);
-	}
-	.steps li:last-child {
-		padding-bottom: 3.5rem;
-	}
 
-	/* Requirements ------------------------------------------------------------- */
+	/* Keys ------------------------------------------------------------------------ */
 
-	.before {
-		margin-top: 7rem;
-		padding-block: 5.5rem;
-		background: var(--og-well);
-		scroll-margin-top: 0;
-	}
-	.before-body {
+	.keys {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-		gap: 5rem;
-		margin-top: 2rem;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 2rem 5rem;
+		align-items: center;
+		margin-top: 7rem;
 	}
-	.before p,
-	.before dl,
-	.before dd {
-		margin: 0;
-	}
-	.intro {
-		font-size: 1.1875rem;
-		line-height: 1.55;
-		text-wrap: pretty;
-	}
-	.before a {
-		color: var(--og-accent);
-		font-weight: 550;
-		text-decoration-color: var(--og-accent-line);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.22em;
-	}
-	.before a:hover {
-		text-decoration-color: currentColor;
-	}
-	.before dl > div + div {
-		margin-top: 1.5rem;
-		padding-top: 1.5rem;
-		border-top: 1px solid var(--og-line-strong);
-	}
-	.before dt {
-		margin-bottom: 0.25rem;
-		color: var(--og-ink);
-		font-weight: 650;
+	.keys p {
+		margin-top: 0.875rem;
 	}
 
 	/* Guides ------------------------------------------------------------------- */
 
 	.guides {
-		padding-block: 6rem;
+		padding-block: 7rem 6.5rem;
 	}
 	.guides ul {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0 4rem;
-		margin: 1.75rem 0 0;
+		gap: 0 5rem;
+		margin: 1.5rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	.guides a {
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
 		padding-block: 1.125rem;
 		border-bottom: 1px solid var(--og-line-strong);
 		color: var(--og-ink-2);
@@ -686,27 +699,57 @@ const url = `${site.siteUrl}/`;
 	}
 	.guides strong {
 		display: block;
-		color: var(--og-ink);
-		font-size: 1.125rem;
+		color: var(--og-accent);
+		font-size: 1.1875rem;
 		font-weight: 650;
+	}
+	.guides a :global(svg) {
+		flex: none;
+		width: 1.25rem;
+		color: var(--og-accent);
+		transition: transform 150ms var(--og-ease-out);
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.guides a:hover strong {
-			color: var(--og-accent);
+			text-decoration: underline;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.2em;
+		}
+		.guides a:hover :global(svg) {
+			transform: translateX(4px);
 		}
 	}
 
-	.foot {
-		background: var(--sky-top);
-		color: rgb(255 255 255 / 0.86);
-		font-size: 0.9375rem;
+	/* Close -------------------------------------------------------------------- */
+
+	.close {
+		padding-top: 5.5rem;
+		background: linear-gradient(var(--sky-mid), var(--sky-top));
 	}
-	.foot .wrap {
+	.close h2 {
+		max-width: 34rem;
+		margin-bottom: 1.75rem;
+		color: #fff;
+	}
+	.c4 {
+		top: 3rem;
+		left: calc(50% + 9rem);
+		width: 32rem;
+	}
+	.c5 {
+		top: 11.5rem;
+		left: calc(50% + 30rem);
+		width: 22rem;
+	}
+	.foot {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 0.75rem 2rem;
-		padding-block: 2rem;
+		margin-top: 5rem;
+		padding-block: 1.5rem 2rem;
+		border-top: 1px solid rgb(255 255 255 / 0.24);
+		font-size: 0.9375rem;
 	}
 	.foot nav {
 		display: flex;
@@ -715,52 +758,34 @@ const url = `${site.siteUrl}/`;
 	}
 	.foot a {
 		color: #fff;
-		text-decoration-color: rgb(255 255 255 / 0.4);
+		text-decoration-color: rgb(255 255 255 / 0.45);
 		text-underline-offset: 0.25em;
 	}
-	.foot :focus-visible {
-		outline-color: #fff;
-	}
 
-	@media (max-width: 110rem) {
+	@media (max-width: 100rem) {
 		.c3 {
 			display: none;
 		}
 	}
-	@media (max-width: 72rem) {
-		.flight {
+	@media (max-width: 68rem) {
+		.hero {
+			grid-template-columns: minmax(0, 42rem);
+			justify-content: center;
+		}
+		.flight,
+		.c1,
+		.c3 {
 			display: none;
 		}
-	}
-	@media (max-width: 60rem) {
-		.steps li,
-		.before-body {
+		.beats ol {
+			grid-template-columns: minmax(0, 40rem);
+			grid-template-rows: none;
+		}
+		.beats li:first-child {
+			grid-row: auto;
+		}
+		.keys {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.steps li {
-			grid-template-columns: 2rem minmax(0, 1fr);
-			gap: 0 0.875rem;
-			padding-bottom: 4.5rem;
-		}
-		.steps li::before {
-			left: calc(1rem - 1px);
-			top: 2rem;
-		}
-		.node {
-			width: 2rem;
-			height: 2rem;
-			font-size: 0.9375rem;
-		}
-		.steps li .figure {
-			grid-column: 2;
-			margin-top: 1.75rem;
-			padding: 0;
-		}
-		.coda {
-			margin-left: 2.875rem;
-		}
-		.before-body {
-			gap: 2.5rem;
 		}
 	}
 	@media (max-width: 50rem) {
@@ -779,48 +804,66 @@ const url = `${site.siteUrl}/`;
 			margin: 0;
 			background: none;
 		}
+		.answers,
+		.fit ul,
+		.guides ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.fit li {
+			padding-inline: 0;
+		}
+	}
+	@media (max-width: 40rem) {
 		.hero {
-			padding-top: 2.75rem;
+			gap: 2.25rem;
+			padding-top: 0;
 		}
 		.lede {
-			margin-bottom: 2.75rem;
-		}
-		.actions {
-			position: relative;
-		}
-		.small-plane {
-			position: absolute;
-			display: block;
-			top: -0.25rem;
-			right: 0.75rem;
-			width: 5.25rem;
-		}
-		.c1 {
-			top: 20.5rem;
-			left: calc(100% - 9.5rem);
-			width: 19rem;
-		}
-		.c4 {
-			display: none;
+			padding-top: 1.75rem;
 		}
 		.lede p {
 			font-size: 1.0625rem;
 		}
-		.sky {
-			padding-bottom: 7rem;
+		.c2 {
+			top: 21rem;
+			left: calc(100% - 7rem);
+			width: 16rem;
 		}
-		.steps {
+		.sky {
+			padding-bottom: 9.5rem;
+		}
+		.horizon {
+			height: 7.5rem;
+		}
+		.fit {
 			padding-top: 3rem;
 		}
-		.before {
-			margin-top: 4rem;
-			padding-block: 4rem;
+		.answers > div {
+			padding: 1.375rem 1.375rem 1.5rem;
+		}
+		h3 {
+			font-size: 1.3125rem;
+		}
+		.beats,
+		.keys {
+			margin-top: 4.5rem;
+		}
+		.beats .text {
+			padding-inline-start: 2.875rem;
 		}
 		.guides {
-			padding-block: 4rem;
+			padding-block: 4.5rem;
 		}
-		.guides ul {
-			grid-template-columns: minmax(0, 1fr);
+		.close {
+			padding-top: 4rem;
+		}
+		.c4 {
+			top: 8rem;
+			left: 45%;
+			width: 22rem;
+		}
+		.c5 {
+			display: none;
 		}
 	}
 </style>

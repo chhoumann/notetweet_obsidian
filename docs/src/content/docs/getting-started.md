@@ -4,21 +4,32 @@ slug: getting-started
 description: Check that your X app works with NoteTweet, install the plugin, link your four credentials, and send a first post.
 ---
 
-Most of the setup happens in X's developer console.
-You'll check your X app, install NoteTweet, and link four values from the app.
+You'll check your X app, install NoteTweet, and copy four values from X into Obsidian.
 
 ## Check your X app first
 
-NoteTweet can only use an X developer app that **already has OAuth 1.0a turned on**.
-OAuth 1.0a is the older way for apps to sign in to X. X has [disabled it for newly created apps](https://docs.x.com/fundamentals/developer-apps) and plans to retire it on March 31, 2027.
+NoteTweet posts through an X developer app that belongs to you. Open the [X developer console](https://console.x.com) and look at your app's keys before you install anything.
 
-Open the [X developer console](https://console.x.com) and look at your app's keys:
+<div class="outcomes">
+<div>
 
-- **You see an API Key and an Access Token.** Your app works with NoteTweet.
-- **You only see a Client ID and Client Secret, or you have no app yet.** NoteTweet can't connect. Those belong to OAuth 2.0, which NoteTweet doesn't support.
+**You can use it**
 
-X also charges for posting through its API.
-In December 2026 a post costs $0.015, or $0.20 if it contains a link, paid from credits you buy in the console. Check [X's pricing page](https://docs.x.com/x-api/getting-started/pricing) for current rates. NoteTweet itself is free.
+Your app shows an **API Key** and an **Access Token**.
+
+</div>
+<div>
+
+**You can't use it**
+
+Your app only shows a **Client ID**, or you don't have an app yet.
+
+</div>
+</div>
+
+NoteTweet signs in with a method called OAuth 1.0a. X has [switched it off for new apps](https://docs.x.com/fundamentals/developer-apps), so creating one now won't help. X also plans to retire it for every app on March 31, 2027.
+
+X charges you for each post made this way. In December 2026 that's $0.015, or $0.20 if the post has a link. See [X's current prices](https://docs.x.com/x-api/getting-started/pricing). NoteTweet itself is free.
 
 ## Install NoteTweet
 
@@ -30,33 +41,27 @@ You need Obsidian 1.13.4 or later, on desktop or mobile.
 
 ## Get your four credentials
 
-In the developer console, set the app's permissions to **Read and write** before you copy anything.
-An Access Token keeps the permissions it was created with, so if you change them, regenerate the Access Token and its secret.
+In the X developer console:
 
-Then copy these four values. X calls some of them by other names:
-
-| NoteTweet           | X developer console                |
-| ------------------- | ---------------------------------- |
-| API key             | API Key, or Consumer Key           |
-| API secret          | API Key Secret, or Consumer Secret |
-| Access token        | Access Token                       |
-| Access token secret | Access Token Secret                |
-
-X shows each secret only once. If you lose one, regenerate it.
+1. Set the app's permissions to **Read and write**.
+2. Generate a new Access Token and Access Token Secret. A token keeps the permissions it was created with, so an older one may be read-only.
+3. Copy the four values below. X shows each secret only once.
 
 ## Add your account in NoteTweet
 
-1. Open **Settings → NoteTweet** and select **Add account**.
-2. Give it a name you'll recognize, such as "Personal".
-3. Next to **API key**, select **Link...** and add a secret with the value from X. Obsidian asks for a name for the secret, for example `x-api-key`.
-4. Do the same for the other three.
-5. Next to **Connection**, select **Test**.
+Open **Settings → NoteTweet**, select **Add account**, and give it a name such as "Personal". Then put each value from X in its place:
 
-<img src="/screenshots/settings-account.webp" alt="NoteTweet settings. Personal is the default account, Connection reads Connected to X, and all four credentials are linked and masked." width="717" height="794" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/settings-account-dark.webp" alt="NoteTweet settings. Personal is the default account, Connection reads Connected to X, and all four credentials are linked and masked." width="717" height="794" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-credentials-phone.webp" width="356" height="393"><img src="/screenshots/settings-credentials.webp" alt="The four credential rows in NoteTweet settings, numbered one to four: API key, API secret, Access token, and Access token secret." width="721" height="278" loading="lazy" decoding="async" class="shot"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-credentials-phone-dark.webp" width="356" height="393"><img src="/screenshots/settings-credentials-dark.webp" alt="The four credential rows in NoteTweet settings, numbered one to four: API key, API secret, Access token, and Access token secret." width="721" height="278" loading="lazy" decoding="async" class="shot"></picture>
 
-You're done when it says **Connected to X.**
-If it says anything else, [Troubleshooting](/troubleshooting/#connection-test-fails) covers each message.
+1. **API Key**, sometimes called Consumer Key
+2. **API Key Secret**, sometimes called Consumer Secret
+3. **Access Token**
+4. **Access Token Secret**
+
+For each row, select **Link...** and add a secret with the value from X. Obsidian asks you to name it, for example `x-api-key`. Linked rows show dots and a **Change** button, as above.
+
+When all four are in, select **Test** next to **Connection**. It should say **Connected to X.** If it doesn't, [look up the message](/troubleshooting/#connection-test-fails).
 
 ## Send your first post
 
@@ -64,9 +69,9 @@ If it says anything else, [Troubleshooting](/troubleshooting/#connection-test-fa
 2. Write something.
 3. Select **Post**.
 
-This publishes to your real account. The window that appears next links to the post and has a **Delete** button in case you were only testing.
+This publishes to your real account. The next window links to the post and has a **Delete** button in case you were only testing.
 
-From here, learn how to [write a thread in a note](/posting-tweets-and-threads/#post-a-thread-from-a-note).
+Next, learn how to [write a thread in a note](/posting-tweets-and-threads/#post-a-thread-from-a-note).
 
 ## Where your credentials live
 

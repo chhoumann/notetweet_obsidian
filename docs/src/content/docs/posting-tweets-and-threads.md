@@ -1,184 +1,133 @@
 ---
 title: Posting tweets and threads
 slug: posting-tweets-and-threads
-description: Write in the composer or mark a thread in a note, attach images, see how characters are counted and long text is split, and tag what you've posted.
+description: Write a thread in a note, check it in the composer, attach images, post it, and mark what you've used.
 ---
 
-NoteTweet adds three commands. Which one you want depends on whether you'd like to look things over before they go live.
+NoteTweet adds three commands to Obsidian.
 
-| Run this                    | When                                       | What happens                                  |
-| --------------------------- | ------------------------------------------ | --------------------------------------------- |
-| **Post tweet**              | You want to write or review first          | Opens the composer, filled with any selection |
-| **Post file as thread**     | The note holds a finished, marked thread   | Posts the thread right away                   |
-| **Post selection as tweet** | You selected a line that's ready to go out | Posts the selection right away, as one post   |
+| You want to                        | Run                         |
+| ---------------------------------- | --------------------------- |
+| Write or check something first     | **Post tweet**              |
+| Send a finished thread from a note | **Post file as thread**     |
+| Send the line you've selected      | **Post selection as tweet** |
 
-The last two publish without asking, from your default account.
+:::caution[Two of these publish right away]
+**Post file as thread** and **Post selection as tweet** don't ask first. They post from your default account as soon as you run them. When in doubt, use **Post tweet**.
+:::
+
+## Post a thread from a note
+
+Write the thread in any note, between `THREAD START` and `THREAD END`. A line with `---` starts the next post.
+
+```markdown wrap
+THREAD START
+
+I saved book highlights for ten years and never reread one. In March I moved them all into Obsidian.
+![[bookshelf.png]]
+
+---
+
+One note per book. Each quote links to the chapter it came from.
+
+---
+
+Last week I needed a line about habits for a talk. I found it in ten seconds.
+
+THREAD END
+```
+
+Select the whole thing, markers included, and run **Post tweet**. The composer opens with one card per post:
+
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-thread-phone.webp" width="366" height="724"><img src="/screenshots/composer-thread.webp" alt="The Compose post window with Post from set to Personal and three numbered cards. The first has a bookshelf image and buttons to attach, move, and delete." width="640" height="645" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-thread-phone-dark.webp" width="366" height="724"><img src="/screenshots/composer-thread-dark.webp" alt="The Compose post window with Post from set to Personal and three numbered cards. The first has a bookshelf image and buttons to attach, move, and delete." width="640" height="645" loading="lazy" decoding="async" class="shot modal"></picture>
+
+Once you trust the result, you can skip the review and run **Post file as thread** instead.
+
+Good to know:
+
+- Give each marker and each `---` its own line, and write the markers in capitals.
+- Only the text between the markers is posted. Keep notes to yourself anywhere else in the note.
+- Only the first thread in a note is posted.
+- Each post has to fit in 280 characters. NoteTweet won't split a post inside a marked thread.
 
 ## The composer
 
-Run **NoteTweet: Post tweet**. Each post in the thread is a card.
+You can also open **Post tweet** with nothing selected and start from an empty card.
 
-<img src="/screenshots/composer-thread.webp" alt="The Compose post window with Post from set to Personal and three numbered cards. The first has a bookshelf image and buttons to attach, move, and delete. The third shows 24 characters left." width="640" height="710" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/composer-thread-dark.webp" alt="The Compose post window with Post from set to Personal and three numbered cards. The first has a bookshelf image and buttons to attach, move, and delete. The third shows 24 characters left." width="640" height="710" loading="lazy" decoding="async" class="shot light:sl-hidden">
+- Point at a card for its buttons: attach an image, move it, delete it. On mobile they're always visible.
+- Press `Enter` three times in a row to split a card in two.
+- Paste something long and NoteTweet [splits it into posts](/limits/#splitting-long-text).
+- Choose the account in **Post from**.
 
-- Hover over a card, or click into it, for buttons that attach an image, move the post, or delete it. On mobile they're always visible.
-- **Add post** puts a new card at the end. Pressing `Enter` three times in a row splits a card in two.
-- A countdown appears on a card when 30 or fewer characters are left.
+When a post is too long, its card turns red, the counter goes below zero, and the **Post** button fades until you fix it.
 
-If you have text selected in a note, the composer starts with it. A selection from `THREAD START` to `THREAD END` becomes one card per post, and other long text is [split for you](#how-auto-split-works).
-Select both markers. With only one of them, NoteTweet treats everything as plain text, marker included.
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-over-limit-phone.webp" width="364" height="439"><img src="/screenshots/composer-over-limit.webp" alt="A card outlined in red with minus 7 on its counter. Below it, the message A post is over 280 characters and a faded Post button." width="638" height="309" loading="lazy" decoding="async" class="shot"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-over-limit-phone-dark.webp" width="364" height="439"><img src="/screenshots/composer-over-limit-dark.webp" alt="A card outlined in red with minus 7 on its counter. Below it, the message A post is over 280 characters and a faded Post button." width="638" height="309" loading="lazy" decoding="async" class="shot"></picture>
 
-:::caution
-The composer doesn't save drafts. If you close it, the text in it is gone. Edits you make there aren't written back to the note either, so keep longer threads in a note.
+:::caution[The composer doesn't save drafts]
+If you close it, the text in it is gone. Edits you make there don't change your note either, so write longer threads in a note.
 :::
-
-**Post** turns grey while a post is empty or too long, and the bottom of the window tells you why.
-
-<img src="/screenshots/composer-over-limit.webp" alt="The third card outlined in red with minus 7 on its counter, the message A post is over 280 characters, and a greyed out Post button." width="640" height="736" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/composer-over-limit-dark.webp" alt="The third card outlined in red with minus 7 on its counter, the message A post is over 280 characters, and a greyed out Post button." width="640" height="736" loading="lazy" decoding="async" class="shot light:sl-hidden">
 
 ### Composer shortcuts
 
 These use `Ctrl` on every system, including macOS.
 
-| Keys                                          | Action                                           |
-| --------------------------------------------- | ------------------------------------------------ |
-| `Alt+Enter`                                   | Add a post at the end                            |
-| `Shift+Enter`                                 | Add a post above this one                        |
-| `Ctrl+Enter`                                  | Add a post below this one                        |
-| `Ctrl+ArrowUp` / `Ctrl+ArrowDown`             | Go to the post above or below                    |
-| `Ctrl+Shift+ArrowUp` / `Ctrl+Shift+ArrowDown` | Move this post up or down                        |
-| `Ctrl+Shift+Delete`                           | Delete this post                                 |
-| `Backspace` in an empty post                  | Delete this post                                 |
-
-Plain `Enter` starts a new line. Once a post has reached 280 characters, `Enter` adds a new post at the end instead.
-
-## Post a thread from a note
-
-Write the thread anywhere in a note, between two markers. A line with `---` starts the next post.
-
-```markdown wrap
-THREAD START
-
-I saved book highlights for ten years and never reread them. In March I moved them all into Obsidian. Here's what changed.
-![[bookshelf.png]]
-
----
-
-One note per book. Highlights go in as I read, and each one links to the chapter it came from.
-
----
-
-The surprise was search. Last week I needed a line about habit loops for a talk and found it in ten seconds.
-
-THREAD END
-```
-
-In Obsidian's editor, the `---` lines show up as dividers:
-
-<img src="/screenshots/thread-note.webp" alt="A note in Obsidian. Between THREAD START and THREAD END are three posts, the first with a bookshelf image, separated by lines." width="900" height="810" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/thread-note-dark.webp" alt="A note in Obsidian. Between THREAD START and THREAD END are three posts, the first with a bookshelf image, separated by lines." width="900" height="810" loading="lazy" decoding="async" class="shot light:sl-hidden">
-
-Run **NoteTweet: Post file as thread** to publish it from your default account. To review it first, select it and run **Post tweet**.
-
-A few rules apply:
-
-- `THREAD START`, `THREAD END`, and `---` each need a line to themselves, in capitals.
-- Text outside the markers is never posted, so you can keep notes to yourself above and below.
-- NoteTweet posts one thread per note: the first `THREAD START` to the first `THREAD END`.
-- Every post must fit in 280 characters. NoteTweet won't split a post you've marked yourself.
-- Blank lines inside a post are kept. Blank lines next to a marker or `---` are dropped.
-- Inside a code block, markers and `---` count as ordinary text.
+| Keys                         | What it does                 |
+| ---------------------------- | ---------------------------- |
+| `Alt+Enter`                  | Add a post at the end        |
+| `Ctrl+Enter`                 | Add a post below             |
+| `Shift+Enter`                | Add a post above             |
+| `Ctrl+↑` or `Ctrl+↓`         | Go to the previous or next post |
+| `Ctrl+Shift+↑` or `Ctrl+Shift+↓` | Move the post up or down |
+| `Ctrl+Shift+Delete`          | Delete the post              |
 
 ## Post a selection
 
-Select some text and run **NoteTweet: Post selection as tweet**. It's published as one post from your default account.
+Select a sentence in a note and run **Post selection as tweet**. It goes out as a single post.
 
-A selection over 280 characters isn't split. NoteTweet stops with `Post 1 is over 280 characters.` Run **Post tweet** instead to turn it into a thread.
+If the selection is over 280 characters, nothing is posted. Use **Post tweet** to turn it into a thread.
 
 ## Images
 
-Embed an image in your thread or selection and it's attached to that post. The link itself is removed from the text.
+Embed an image in the thread and it's attached to that post. The link itself doesn't show up on X.
 
 ```markdown wrap
 Before and after.
 ![[before.png]] ![[after.png]]
 ```
 
-`[[photo.png]]` works the same way as `![[photo.png]]`. Links to other notes, like `[[Project notes]]`, stay in the text as they are.
+In the composer, use the image button on a card, or paste an image. Typing `![[photo.png]]` there posts those characters instead.
 
-In the composer you can also:
-
-- Select the image button on a card and pick an image from your vault.
-- Paste an image. NoteTweet saves it to your attachment folder and attaches it.
-
-Typing `![[photo.png]]` into a card doesn't attach anything. It posts those characters.
-
-| Limit                | Value                                                                                    |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| Images per post      | 4                                                                                        |
-| Animated GIFs        | X accepts one per post, with no other images                                             |
-| File size            | [X's limits](https://docs.x.com/x-api/media/introduction): 5 MB, or 15 MB for a GIF     |
-| Formats              | JPG, PNG, GIF, and WebP. NoteTweet also sends BMP and TIFF, which X doesn't list         |
-
-Captions such as `![[photo.png|My desk]]` aren't sent as alt text. Add alt text on X if you need it.
-If a long selection is split into several posts, all of its images go on the first one.
+You can attach up to four images to a post. [Limits and counting](/limits/#images) has the file sizes and formats.
 
 ## Before anything goes live
 
-NoteTweet checks every post and uploads every image before it sends the first post. If one post is too long or an image is missing, nothing is published.
+NoteTweet checks every post and uploads every image first. If something's wrong, nothing is posted.
 
-X can still stop a thread halfway, for example when you hit a rate limit. NoteTweet then shows how far it got, such as `Posted 1 of 3, the rest failed`, and lists the posts that are live. Close that window with **Great!** and the composer has the rest ready:
+X can still stop a thread halfway, for example when you've posted a lot in a short time. You'll see how far it got. Select **Great!** to close that window, and the composer has the rest ready:
 
-<img src="/screenshots/continue-thread.webp" alt="The Continue thread window with the two posts that were not sent. Post from is locked to Personal." width="640" height="510" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/continue-thread-dark.webp" alt="The Continue thread window with the two posts that were not sent. Post from is locked to Personal." width="640" height="510" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/continue-thread-phone.webp" width="366" height="472"><img src="/screenshots/continue-thread.webp" alt="The Continue thread window with the two posts that were not sent. Post from is locked to Personal." width="640" height="445" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/continue-thread-phone-dark.webp" width="366" height="472"><img src="/screenshots/continue-thread-dark.webp" alt="The Continue thread window with the two posts that were not sent. Post from is locked to Personal." width="640" height="445" loading="lazy" decoding="async" class="shot modal"></picture>
 
-Fix the problem and select **Post** to carry on where the thread stopped.
-Don't run **Post file as thread** again, because that starts a second thread from the first post.
-
-If you'd rather start over, select **Delete** instead of **Great!** to take down the posts that went out.
+Select **Post** to pick up where the thread stopped. Don't run **Post file as thread** again, because that starts over from the first post.
 
 ## After posting
 
-You get a link to each post, and a last chance to take them all down.
+You get a link to each post and one chance to take them all down.
 
-<img src="/screenshots/posted-confirmation.webp" alt="The Your tweets are live! window with a link to each of three posts and the buttons Delete and Great!" width="560" height="247" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/posted-confirmation-dark.webp" alt="The Your tweets are live! window with a link to each of three posts and the buttons Delete and Great!" width="560" height="247" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/posted-confirmation-phone.webp" width="366" height="286"><img src="/screenshots/posted-confirmation.webp" alt="The Your tweets are live! window with a link to each of the three posts and the buttons Delete and Great!" width="560" height="228" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/posted-confirmation-phone-dark.webp" width="366" height="286"><img src="/screenshots/posted-confirmation-dark.webp" alt="The Your tweets are live! window with a link to each of the three posts and the buttons Delete and Great!" width="560" height="228" loading="lazy" decoding="async" class="shot modal"></picture>
 
-**Delete** asks once more, then removes every post in the list from X. After you close this window, delete posts on X itself.
+After you close this window, delete posts on X.
 
 ## Tag posted notes
 
-Set **Tweet tag** in settings to something like `#tweeted`. After you close the confirmation window, NoteTweet adds the tag after each post's text in the note.
+In settings, set **Tweet tag** to something like `#tweeted`. After you close the window above, NoteTweet adds the tag after each post in your note.
 
-<img src="/screenshots/tweet-tag-note.webp" alt="A note after posting. A blue #tweeted tag follows each of the three posts." width="900" height="610" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/tweet-tag-note-dark.webp" alt="A note after posting. A blue #tweeted tag follows each of the three posts." width="900" height="610" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/tweet-tag-note-phone.webp" width="358" height="204"><img src="/screenshots/tweet-tag-note.webp" alt="The second and third post in the note, each followed by a blue #tweeted tag." width="588" height="204" loading="lazy" decoding="async" class="shot"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/tweet-tag-note-phone-dark.webp" width="358" height="204"><img src="/screenshots/tweet-tag-note-dark.webp" alt="The second and third post in the note, each followed by a blue #tweeted tag." width="588" height="204" loading="lazy" decoding="async" class="shot"></picture>
 
-NoteTweet looks for the exact text X sends back, in whichever note is open at that moment. A post can miss its tag when:
+NoteTweet looks for the exact text that went live, in the note you have open. It can miss a post that you edited in the composer, that was split, or that has a link or an image.
 
-- you edited the text in the composer, or NoteTweet split it
-- it contains a link, which X returns in shortened form
-- it has an image, if X adds a link for it to the text
-- you switched to another note before closing the window
-
-The tag becomes part of the note. Remove it before you post the same text again, or it's posted too.
-
-## Character counting
-
-NoteTweet uses [X's counting rules](https://docs.x.com/fundamentals/counting-characters), so a post that fits here fits on X.
-
-| Text                                   | Counts as |
-| -------------------------------------- | --------- |
-| Most letters, digits, and punctuation  | 1         |
-| Emoji, however complex                 | 2         |
-| Chinese, Japanese, or Korean character | 2         |
-| Any link, including bare `obsidian.md` | 23        |
-
-## How auto-split works
-
-With **Auto-split tweets** on, NoteTweet turns text over 280 characters into several posts when you open the composer with a long selection, or paste long text into it.
-
-It breaks after a sentence when it can, and otherwise between words. It never cuts through a link or an emoji.
-Text you type isn't split as you go. The card turns red, and you decide where to break it.
-
-If your X account has a paid plan with longer posts, turn **Auto-split tweets** off. The limit becomes 25,000 characters, and nothing is split.
+Remove the tag before you post the same text again, or it's posted too.

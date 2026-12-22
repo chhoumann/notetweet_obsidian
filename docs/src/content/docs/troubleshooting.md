@@ -6,7 +6,7 @@ tableOfContents:
   maxHeadingLevel: 2
 ---
 
-Find the message you're seeing below. When the problem is on X's side, NoteTweet ends its message with the short reason X gave, such as `Unauthorized`.
+Find the message you're seeing below. When the problem is on X's side, NoteTweet ends its message with the short reason X gave, such as “Unauthorized”.
 
 ## Connection test fails
 
@@ -50,7 +50,7 @@ You've posted a lot in a short time. Wait a few minutes. If a thread stopped hal
 
 ### Post 1 is over 280 characters
 
-Shorten the post, or run **Post tweet** to have a long selection split for you. Links, emoji, and some scripts [count for more than one character](/posting-tweets-and-threads/#character-counting).
+Shorten the post, or run **Post tweet** to have a long selection split for you. Links, emoji, and some scripts [count for more than one character](/limits/#character-counting).
 
 ### That X account is not connected
 
@@ -58,7 +58,7 @@ The account is missing a credential on this device. **Post file as thread** and 
 
 ## The composer
 
-### The Post button is grey
+### The Post button is faded
 
 A post is empty, over 280 characters, or you haven't added an account. The message at the bottom left of the composer says which post problem it is.
 
@@ -96,7 +96,7 @@ The link points to a file that isn't in your vault. Check the spelling, or drag 
 
 ### More than 4 images
 
-NoteTweet sends up to four images per post. Move the rest to another post.
+NoteTweet sends up to [four images per post](/limits/#images). Move the rest to another post.
 
 ### Unsupported image type
 
@@ -104,7 +104,7 @@ You pasted a format X doesn't take, such as HEIC from an iPhone. Convert it to J
 
 ### Could not upload
 
-X rejected the file, and its reason follows the file name. Images can be up to 5 MB and GIFs up to 15 MB.
+X rejected the file, and its reason follows the file name. Images can be [up to 5 MB and GIFs up to 15 MB](/limits/#images).
 
 ### X could not process the uploaded media
 

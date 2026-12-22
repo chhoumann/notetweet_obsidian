@@ -1,45 +1,39 @@
 ---
 interface Props {
-	/** File name in /screenshots without the -dark suffix or extension. */
+	/** File name in /screenshots without suffixes or extension. */
 	name: string;
 	alt: string;
-	width: number;
-	height: number;
-	/** A closer crop for phones, where a full window is too small to read. */
-	phone?: { name: string; width: number; height: number };
+	size: [width: number, height: number];
+	/** Size of the -phone capture, taken in a narrow window so its text stays readable. */
+	phone: [width: number, height: number];
+	/** Modals bring their own border and rounded corners. */
+	modal?: boolean;
 }
 
-const { name, alt, width, height, phone } = Astro.props;
-const shared = { alt, width, height, loading: 'lazy', decoding: 'async' } as const;
+const { name, alt, size, phone, modal = false } = Astro.props;
 ---
 
 {
-	[
-		['', 'only-light'],
-		['-dark', 'only-dark'],
-	].map(([suffix, only]) => (
-		<picture>
-			{phone && (
+	['light', 'dark'].map((theme) => {
+		const suffix = theme === 'dark' ? '-dark' : '';
+		return (
+			<picture class={`only-${theme}`}>
 				<source
 					media="(max-width: 40rem)"
-					srcset={`/screenshots/${phone.name}${suffix}.webp`}
-					width={phone.width}
-					height={phone.height}
+					srcset={`/screenshots/${name}-phone${suffix}.webp`}
+					width={phone[0]}
+					height={phone[1]}
 				/>
-			)}
-			<img class:list={['shot', only]} src={`/screenshots/${name}${suffix}.webp`} {...shared} />
-		</picture>
-	))
+				<img
+					class:list={['shot', { modal }]}
+					src={`/screenshots/${name}${suffix}.webp`}
+					alt={alt}
+					width={size[0]}
+					height={size[1]}
+					loading="lazy"
+					decoding="async"
+				/>
+			</picture>
+		);
+	})
 }
-
-<style>
-	.shot {
-		display: block;
-		width: 100%;
-		height: auto;
-		border-radius: 12px;
-		box-shadow:
-			0 0 0 1px var(--og-line-strong),
-			0 28px 56px -32px rgb(6 40 70 / 0.5);
-	}
-</style>

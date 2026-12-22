@@ -11,27 +11,27 @@ NoteTweet can hand a post to a scheduler, which publishes it at the time you pic
 
 With [scheduling set up](#turn-on-scheduling), the composer gets a **Schedule** button.
 
-<img src="/screenshots/composer-schedule.webp" alt="The composer with a Schedule button next to Post and the note Scheduled posts use the scheduler's posting identity." width="640" height="388" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/composer-schedule-dark.webp" alt="The composer with a Schedule button next to Post and the note Scheduled posts use the scheduler's posting identity." width="640" height="388" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-schedule-phone.webp" width="366" height="391"><img src="/screenshots/composer-schedule.webp" alt="The composer with a Schedule button next to Post and the note Scheduled posts use the scheduler's posting identity." width="640" height="388" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/composer-schedule-phone-dark.webp" width="366" height="391"><img src="/screenshots/composer-schedule-dark.webp" alt="The composer with a Schedule button next to Post and the note Scheduled posts use the scheduler's posting identity." width="640" height="388" loading="lazy" decoding="async" class="shot modal"></picture>
 
 1. Write your post or thread in the composer.
 2. Select **Schedule** and pick a date and time.
 3. Select **Schedule** again.
 
-<img src="/screenshots/schedule-time.webp" alt="The Schedule post window with a date and time field and a Schedule button." width="400" height="151" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/schedule-time-dark.webp" alt="The Schedule post window with a date and time field and a Schedule button." width="400" height="151" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/schedule-time-phone.webp" width="366" height="151"><img src="/screenshots/schedule-time.webp" alt="The Schedule post window with a date and time field and a Schedule button." width="400" height="151" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/schedule-time-phone-dark.webp" width="366" height="151"><img src="/screenshots/schedule-time-dark.webp" alt="The Schedule post window with a date and time field and a Schedule button." width="400" height="151" loading="lazy" decoding="async" class="shot modal"></picture>
 
-Scheduled posts are text only. **Schedule** is greyed out while a post has an image.
+Scheduled posts are text only. **Schedule** fades and stops working while a post has an image.
 They also go out from whichever X account your scheduler uses, not the one in **Post from**.
 
 ## Change or cancel a scheduled post
 
 Open **Settings → NoteTweet** and select **Open** next to **Scheduled tweets**.
 
-<img src="/screenshots/scheduled-tweets.webp" alt="The Scheduled tweets window with two entries. Each shows its text, its time, and the buttons Delete, Reschedule, and Edit." width="560" height="606" loading="lazy" decoding="async" class="shot dark:sl-hidden">
-<img src="/screenshots/scheduled-tweets-dark.webp" alt="The Scheduled tweets window with two entries. Each shows its text, its time, and the buttons Delete, Reschedule, and Edit." width="560" height="606" loading="lazy" decoding="async" class="shot light:sl-hidden">
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/scheduled-tweets-phone.webp" width="366" height="334"><img src="/screenshots/scheduled-tweets.webp" alt="The Scheduled tweets window with one post, its time, and the buttons Delete, Reschedule, and Edit." width="560" height="315" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/scheduled-tweets-phone-dark.webp" width="366" height="334"><img src="/screenshots/scheduled-tweets-dark.webp" alt="The Scheduled tweets window with one post, its time, and the buttons Delete, Reschedule, and Edit." width="560" height="315" loading="lazy" decoding="async" class="shot modal"></picture>
 
-**Edit** reopens the text in the composer. It doesn't split or block long posts there, so keep an eye on the countdown.
+**Edit** reopens the text in the composer. It doesn't split or block long posts there, so keep an eye on the counter.
 
 ## Turn on scheduling
 
