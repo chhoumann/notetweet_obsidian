@@ -1,0 +1,573 @@
+---
+import { noteHtml, postsHtml, preview } from './preview';
+import { accounts, samples } from './samples';
+
+const names = Object.keys(accounts);
+const first = samples[0];
+---
+
+<nt-playground>
+	<div class="note">
+		<div class="note-bar">
+			<label for="nt-note">
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.75 2.75 13.25 5.25 5.5 13H3v-2.5l7.75-7.75Z"></path></svg>
+				Edit this note
+			</label>
+			<div class="tabs" role="group" aria-label="Example notes">
+				{
+					samples.map(({ id, label }, index) => (
+						<button type="button" data-sample={id} aria-pressed={index === 0 ? 'true' : 'false'}>
+							{label}
+						</button>
+					))
+				}
+			</div>
+		</div>
+		<div class="sheet">
+			<pre aria-hidden="true" set:html={noteHtml(first.note, true)} />
+			<textarea id="nt-note" spellcheck="false" autocomplete="off" set:text={first.note} />
+		</div>
+	</div>
+
+	<div class="posts">
+		<ol aria-label="The thread on X" set:html={postsHtml(preview(first.note).posts, names[0])} />
+		<p class="error" role="alert" hidden></p>
+		<slot />
+	</div>
+
+	<div class="bar">
+		<label>
+			Post from
+			<select>{names.map((name) => <option>{name}</option>)}</select>
+		</label>
+		<button type="button" class="post" data-post><span>Try posting</span><span>Start over</span></button>
+		<p role="status">Nothing is sent to X.</p>
+	</div>
+</nt-playground>
+
+<script>
+	import { noteHtml, postsHtml, preview } from './preview';
+	import { samples } from './samples';
+
+	class Playground extends HTMLElement {
+		note = this.querySelector('textarea')!;
+		layer = this.querySelector('pre')!;
+		list = this.querySelector('ol')!;
+		error = this.querySelector<HTMLElement>('.error')!;
+		status = this.querySelector('[role="status"]')!;
+		account = this.querySelector('select')!;
+		post = this.querySelector<HTMLButtonElement>('[data-post]')!;
+		tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-sample]')];
+
+		connectedCallback() {
+			this.note.addEventListener('input', () => this.render());
+			this.note.addEventListener('focus', () => this.layer.querySelector('.caret')?.remove());
+			this.account.addEventListener('change', () => this.render());
+			this.post.addEventListener('click', () => this.togglePosted());
+			for (const tab of this.tabs) {
+				tab.addEventListener('click', () => {
+					this.note.value = samples.find(({ id }) => id === tab.dataset.sample)!.note;
+					for (const other of this.tabs) other.setAttribute('aria-pressed', String(other === tab));
+					this.render();
+				});
+			}
+			// Browsers restore edited textareas on reload.
+			if (this.note.value !== this.note.defaultValue) this.render();
+		}
+
+		render() {
+			const { posts, error } = preview(this.note.value);
+			const problem = error ?? (posts.length ? '' : 'Write something in the note.');
+			this.removeAttribute('data-posted');
+			this.toggleAttribute('data-stopped', Boolean(problem));
+			this.layer.innerHTML = noteHtml(this.note.value);
+			this.list.innerHTML = postsHtml(posts, this.account.value);
+			this.post.disabled = Boolean(problem);
+			this.error.hidden = !problem;
+			this.error.textContent = problem;
+			this.status.textContent = 'Nothing is sent to X.';
+		}
+
+		togglePosted() {
+			if (this.hasAttribute('data-posted')) return this.render();
+			this.setAttribute('data-posted', '');
+			this.status.textContent = 'Posted, but only in this demo.';
+		}
+	}
+
+	customElements.define('nt-playground', Playground);
+</script>
+
+<style is:global>
+	nt-playground {
+		--gutter: 3rem;
+		display: block;
+		padding-inline-start: var(--gutter);
+
+		label {
+			white-space: nowrap;
+		}
+
+		/* The note, with the thread leaving its left edge. */
+		.note {
+			position: relative;
+			border: 1px solid var(--nt-card-line);
+			border-radius: 14px;
+			background: var(--nt-card);
+			box-shadow: 0 28px 56px -30px rgb(2 26 48 / 0.7);
+
+			&::before {
+				content: '';
+				position: absolute;
+				top: 1.5rem;
+				bottom: -2rem;
+				left: calc(1rem - var(--gutter) - 2px);
+				width: calc(var(--gutter) - 1rem + 1px);
+				border: solid var(--nt-thread);
+				border-width: 2px 0 0 2px;
+				border-start-start-radius: 1.125rem;
+			}
+		}
+
+		.note-bar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0 1rem;
+			padding: 0.375rem 0.5rem 0.375rem 1.125rem;
+			border-bottom: 1px solid var(--og-line-strong);
+
+			label {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4375rem;
+				color: var(--og-accent);
+				font: 650 0.9375rem/1 var(--og-font-sans);
+				cursor: text;
+			}
+
+			svg {
+				width: 0.9375rem;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.6;
+				stroke-linejoin: round;
+			}
+		}
+
+		.tabs {
+			display: flex;
+
+			button {
+				height: 2.25rem;
+				padding-inline: 0.6875rem;
+				border: 0;
+				border-radius: 8px;
+				background: none;
+				color: var(--og-ink-2);
+				font: 550 0.875rem/1 var(--og-font-sans);
+				cursor: pointer;
+
+				&[aria-pressed='true'] {
+					background: var(--og-well-strong);
+					color: var(--og-ink);
+				}
+			}
+		}
+
+		.sheet {
+			display: grid;
+
+			> * {
+				grid-area: 1 / 1;
+				margin: 0;
+				padding: 0.875rem 1.125rem 1rem;
+				border: 0;
+				font: 400 0.9375rem/1.5 var(--og-font-sans);
+				letter-spacing: 0;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+
+			pre {
+				color: var(--og-ink-body);
+				pointer-events: none;
+			}
+
+			mark {
+				margin-inline: -0.3125rem;
+				padding: 0.125rem 0.3125rem;
+				border-radius: 5px;
+				background: var(--nt-mark);
+				color: var(--og-accent-strong);
+			}
+
+			b {
+				color: var(--og-accent);
+				font-weight: inherit;
+			}
+
+			.caret {
+				position: absolute;
+				width: 2px;
+				height: 1.1875rem;
+				margin-left: 2px;
+				background: var(--og-accent);
+				animation: caret 1.1s steps(1) infinite;
+			}
+
+			textarea {
+				position: relative;
+				width: 100%;
+				overflow: hidden;
+				resize: none;
+				border-radius: 0 0 13px 13px;
+				background: none;
+				color: transparent;
+				caret-color: var(--og-accent);
+
+				&:focus-visible {
+					outline: 3px solid #9bd6ff;
+					outline-offset: 0;
+				}
+			}
+		}
+
+		.posts {
+			position: relative;
+			margin: 1.125rem 0 0 calc(-1 * var(--gutter));
+		}
+
+		ol {
+			display: grid;
+			gap: 0.5rem;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		li {
+			position: relative;
+			display: grid;
+			grid-template-columns: 2rem minmax(0, 1fr);
+			gap: calc(var(--gutter) - 2rem);
+
+			/* The thread carries on to the next post, and off the last one to the plane. */
+			&::before {
+				content: '';
+				position: absolute;
+				inset: 1.5rem auto -1.25rem calc(1rem - 2px);
+				width: 2px;
+				background: var(--nt-thread);
+			}
+
+			&:last-child::before {
+				bottom: 0;
+			}
+		}
+
+		.nt-node {
+			position: relative;
+			display: grid;
+			width: 2rem;
+			height: 2rem;
+			margin-top: 0.75rem;
+			place-items: center;
+			border-radius: 50%;
+			background: #fff;
+			color: #084f7f;
+			font: 700 0.9375rem/1 var(--og-font-sans);
+			transition: background-color 200ms ease calc(var(--i) * 260ms);
+
+			> * {
+				grid-area: 1 / 1;
+				transition: opacity 200ms ease calc(var(--i) * 260ms);
+			}
+
+			svg {
+				width: 1.125rem;
+				fill: none;
+				stroke: #06314f;
+				stroke-width: 2.25;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+				opacity: 0;
+			}
+		}
+
+		&[data-posted] .nt-node {
+			background: #ffd24a;
+
+			span {
+				opacity: 0;
+			}
+
+			svg {
+				opacity: 1;
+			}
+		}
+
+		article {
+			display: grid;
+			grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+			gap: 0.125rem 0.75rem;
+			min-width: 0;
+			padding: 0.6875rem 1rem 0.75rem 0.875rem;
+			border: 1px solid var(--nt-card-line);
+			border-radius: 12px;
+			background: var(--nt-card);
+			box-shadow: 0 16px 32px -24px rgb(2 26 48 / 0.7);
+
+			header {
+				overflow: hidden;
+				color: var(--og-ink-2);
+				font-size: 0.875rem;
+				line-height: 1.4;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			strong {
+				color: var(--og-ink);
+				font-weight: 650;
+			}
+
+			p {
+				grid-column: 2 / -1;
+				margin: 0;
+				color: var(--og-ink-body);
+				font-size: 0.9375rem;
+				line-height: 1.42;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+
+			&:has(.nt-images) p {
+				grid-column: 2;
+			}
+		}
+
+		.nt-avatar {
+			display: grid;
+			grid-row: 1 / span 3;
+			width: 2.25rem;
+			height: 2.25rem;
+			margin-top: 0.125rem;
+			place-items: center;
+			border-radius: 50%;
+			background: #0b7bc1;
+			color: #fff;
+			font: 750 1rem/1 var(--nt-font-display);
+		}
+
+		.nt-count {
+			color: var(--og-ink-2);
+			font-size: 0.8125rem;
+			line-height: 1.6;
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+
+			&.is-over {
+				color: var(--og-danger);
+				font-weight: 650;
+			}
+		}
+
+		.nt-link {
+			color: var(--og-accent);
+		}
+
+		.nt-images {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(1.75rem, 1fr));
+			gap: 2px;
+			align-self: start;
+			width: 4.75rem;
+			height: 2.875rem;
+			overflow: hidden;
+			border-radius: 7px;
+
+			img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				min-height: 0;
+				object-fit: cover;
+			}
+		}
+
+		.error {
+			position: relative;
+			margin: 0.375rem 0 0 var(--gutter);
+			padding: 0.75rem 1rem;
+			border-radius: 12px;
+			background: #ffd24a;
+			color: #2b2000;
+			font-size: 0.9375rem;
+			font-weight: 600;
+			line-height: 1.4;
+
+			/* The thread stops here. */
+			&::before {
+				content: '!';
+				position: absolute;
+				top: 0.375rem;
+				left: calc(-1 * var(--gutter));
+				width: 2rem;
+				border-radius: 50%;
+				background: inherit;
+				font-weight: 750;
+				line-height: 2rem;
+				text-align: center;
+			}
+		}
+
+		.bar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.75rem;
+			margin-top: 0.875rem;
+			color: #fff;
+			font: 500 0.9375rem/1.3 var(--og-font-sans);
+
+			label {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+			}
+
+			p {
+				margin: 0;
+			}
+		}
+
+		select,
+		.post {
+			height: 2.5rem;
+			border: 1px solid rgb(255 255 255 / 0.5);
+			border-radius: 8px;
+			background: rgb(4 48 82 / 0.28);
+			color: #fff;
+			font: 600 0.9375rem/1 var(--og-font-sans);
+			cursor: pointer;
+		}
+
+		select {
+			padding-inline: 0.625rem 0.375rem;
+
+			option {
+				background: var(--og-surface);
+				color: var(--og-ink);
+			}
+		}
+
+		.post {
+			display: grid;
+			padding-inline: 1rem;
+			place-items: center;
+
+			&:disabled {
+				opacity: 0.55;
+				cursor: not-allowed;
+			}
+
+			span {
+				grid-area: 1 / 1;
+			}
+
+			span:last-child {
+				visibility: hidden;
+			}
+		}
+
+		&[data-posted] .post span {
+			visibility: hidden;
+
+			&:last-child {
+				visibility: visible;
+			}
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+			.post:hover:enabled,
+			select:hover {
+				background: rgb(4 48 82 / 0.5);
+			}
+
+			.tabs button:hover {
+				color: var(--og-ink);
+			}
+		}
+
+		.note :focus-visible {
+			outline-color: var(--og-accent);
+		}
+	}
+
+	@keyframes caret {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 68rem) {
+		nt-playground li:last-child::before {
+			display: none;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		nt-playground {
+			--gutter: 2.5rem;
+
+			.note-bar {
+				padding: 0.625rem 0.875rem 0.3125rem;
+			}
+
+			.note-bar label {
+				height: 1.75rem;
+			}
+
+			.tabs {
+				/* The active tab lines up with the highlighted markers. */
+				margin-inline-start: -0.3125rem;
+			}
+
+			.tabs button {
+				height: 2.5rem;
+			}
+
+			.sheet > * {
+				padding: 0.75rem 0.875rem 0.875rem;
+			}
+
+			article {
+				padding-inline: 0.75rem;
+				column-gap: 0.625rem;
+			}
+
+			article:has(.nt-images) p {
+				grid-column: 2 / -1;
+			}
+
+			.nt-images {
+				grid-column: 2;
+				margin-top: 0.375rem;
+			}
+
+			article header {
+				font-size: 0.8125rem;
+			}
+
+			.bar {
+				margin-inline-start: calc(-1 * var(--gutter));
+			}
+
+			.bar p {
+				width: 100%;
+			}
+		}
+	}
+</style>

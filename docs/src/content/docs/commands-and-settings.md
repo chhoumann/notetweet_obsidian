@@ -1,105 +1,72 @@
 ---
 title: Commands and settings
 slug: commands-and-settings
-description: Every NoteTweet command, setting, and default, plus the notetweet:preview handler for the Obsidian CLI.
+description: Every NoteTweet command and setting with its default, and how to preview a thread from the Obsidian CLI.
 ---
 
 ## Commands
 
-Run these from the command palette. Each one shows up as **NoteTweet: ...**.
+Open the command palette and type "NoteTweet". You can also give each command a hotkey under **Settings → Hotkeys**.
 
-| Command                     | What it does                                                                   | Account                 |
-| --------------------------- | ------------------------------------------------------------------------------ | ----------------------- |
-| **Post tweet**              | Opens the composer. Selected text, if any, fills it.                           | Chosen in **Post from** |
-| **Post selection as tweet** | Posts the selected text as one tweet, right away. Only available in an editor. | Default account         |
-| **Post file as thread**     | Posts the first `THREAD START` / `THREAD END` block in the active note.        | Default account         |
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/command-palette-phone.webp" width="312" height="204"><img src="/screenshots/command-palette.webp" alt="The command palette listing NoteTweet: Post tweet, Post file as thread, and Post selection as tweet." width="700" height="204" loading="lazy" decoding="async" class="shot modal"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/command-palette-phone-dark.webp" width="312" height="204"><img src="/screenshots/command-palette-dark.webp" alt="The command palette listing NoteTweet: Post tweet, Post file as thread, and Post selection as tweet." width="700" height="204" loading="lazy" decoding="async" class="shot modal"></picture>
 
-See [Posting tweets and threads](/posting-tweets-and-threads/) for how each one handles text and images.
+| Command                     | What it does                                                    |
+| --------------------------- | --------------------------------------------------------------- |
+| **Post tweet**              | Opens the composer, filled with any selected text               |
+| **Post file as thread**     | Posts the marked thread in the open note, right away            |
+| **Post selection as tweet** | Posts the selected text, right away. Shows up while you're editing a note |
 
-## Settings
+The last two post from your default account. [Posting tweets and threads](/posting-tweets-and-threads/) covers each one.
 
-Open **Settings → NoteTweet**.
+## Account settings
 
-### X accounts
+**Default account** is the one the last two commands post from. **Add account** creates another, and each account has its own section:
 
-| Setting             | Default                   | What it does                                                                                       |
-| ------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Default account** | The first account you add | Used by **Post selection as tweet** and **Post file as thread**. Appears once you have an account. |
-| **Add account**     |                           | Adds a group named "Account 1", "Account 2", and so on.                                            |
+| Setting            | What it does                                                     |
+| ------------------ | ---------------------------------------------------------------- |
+| **Account name**   | What you see in **Post from**. It doesn't have to match your handle |
+| **Connection**     | **Test** asks X whether the credentials work                     |
+| **API key** and **API secret** | Identify your X app                                  |
+| **Access token** and **Access token secret** | Identify the X account to post from    |
+| **Remove account** | Removes it from NoteTweet, after asking                          |
 
-If this device has no Secret Storage, the group shows **Secret storage unavailable** instead of the credential fields.
-Check Obsidian's keychain settings, then reload NoteTweet.
+The credentials are links to entries in Obsidian's Secret Storage. See [Getting started](/getting-started/#add-your-account-in-notetweet) to fill them in.
 
-### Each account
+## Posting settings
 
-Every account gets its own group, headed by its name.
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-posting-phone.webp" width="340" height="320"><img src="/screenshots/settings-posting.webp" alt="The Posting group in NoteTweet settings. Tweet tag is set to #tweeted and Auto-split tweets is on." width="705" height="247" loading="lazy" decoding="async" class="shot"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-posting-phone-dark.webp" width="340" height="320"><img src="/screenshots/settings-posting-dark.webp" alt="The Posting group in NoteTweet settings. Tweet tag is set to #tweeted and Auto-split tweets is on." width="705" height="247" loading="lazy" decoding="async" class="shot"></picture>
 
-| Setting                 | What it does                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| **Account name**        | The name shown in **Post from** and **Default account**.                           |
-| **Connection**          | Shows **Not checked.** until you select **Test**, which checks the account with X. |
-| **API key**             | Links the secret holding your app's API Key.                                       |
-| **API secret**          | Links the secret holding your app's API Key Secret.                                |
-| **Access token**        | Links the secret holding your Access Token.                                        |
-| **Access token secret** | Links the secret holding your Access Token Secret.                                 |
-| **Remove account**      | Removes the account after you confirm.                                             |
+- **Tweet tag** is [added after each post](/posting-tweets-and-threads/#tag-posted-notes) in your note once it's live. It's empty at first, which turns it off.
+- **Auto-split tweets** [splits long text](/limits/#splitting-long-text) at 280 characters. It's on by default. Turn it off for [longer posts](/limits/#longer-posts).
 
-The four credential fields pick a secret from Obsidian Secret Storage, by name.
-You can link the same secret to more than one account.
+## Scheduling settings
 
-When you remove an account, NoteTweet clears only the secrets it created for that account and that no other account links.
-Secrets you added and linked yourself stay in Secret Storage.
+**Enable scheduling** is off by default. Turning it on adds a **Schedule** button to the composer and shows three more settings:
 
-### Posting
+- **Scheduler URL** is the address of [your scheduler](/scheduling/).
+- **Scheduler password** is the password it expects.
+- **Scheduled tweets** lists what's waiting to go out.
 
-| Setting               | Default     | What it does                                                                                                              |
-| --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Tweet tag**         | Empty (off) | Text added after a post's text in the active note once it goes live, for example `#tweeted`.                              |
-| **Auto-split tweets** | On          | Splits long text into a thread at 280 characters. Turn it off to post up to 25,000 characters, which needs a paid X plan. |
-
-### Scheduling
-
-| Setting                | Default | What it does                                                     |
-| ---------------------- | ------- | ---------------------------------------------------------------- |
-| **Enable scheduling**  | Off     | Adds a **Schedule** button to the composer.                      |
-| **Scheduler URL**      | Empty   | Base URL of your scheduler server.                               |
-| **Scheduler password** | Empty   | Password your scheduler expects. Stored in Secret Storage.       |
-| **Scheduled tweets**   |         | **Open** lists, edits, reschedules, and deletes scheduled posts. |
-
-The last three appear once scheduling is on. See [Scheduling](/scheduling/).
-
-### Migrate credentials
-
-This group only appears while older credentials are still in the plugin's `data.json`.
-**Migrate now** moves them into Secret Storage. For Secure Mode credentials, it asks for your old password first.
+A **Migrate credentials** section appears at the top only if an [older version](/getting-started/#upgrading-from-an-older-notetweet) left credentials in the plugin's settings file.
 
 ## Preview from the Obsidian CLI
 
-NoteTweet adds a `notetweet:preview` handler to the [Obsidian CLI](https://obsidian.md/help/cli).
-It reads a note, splits or checks it the way NoteTweet would, and prints JSON. It never posts, edits the note, or makes network requests.
+If you use the [Obsidian CLI](https://obsidian.md/help/cli), you can check a thread without opening the composer. This never posts or changes the note.
 
 ```sh
-obsidian notetweet:preview path="Drafts/Launch.md"
-obsidian notetweet:preview path="Drafts/Launch.md" thread
+obsidian notetweet:preview path="Drafts/Reading notes.md" thread
 ```
 
-- `path` is a Markdown note's path in the vault. Leave it out to use the active note.
-- Without `thread`, NoteTweet auto-splits the whole note at 280 characters.
-- With `thread`, it reads the first marked thread and keeps each post as written, even when one is too long.
-
-The output lists each post with its text, X-weighted length, and whether it's valid:
+You get the text and length of each post, and whether it fits:
 
 ```json
 {
 	"posts": [
 		{
-			"text": "I moved my reading notes into Obsidian last month. A thread on what changed.",
-			"weightedLength": 76,
-			"valid": true
-		},
-		{
-			"text": "Highlights land in one folder now, and each book gets one note.",
-			"weightedLength": 63,
+			"text": "One note per book. Each quote links to the chapter it came from.",
+			"weightedLength": 64,
 			"valid": true
 		}
 	],
@@ -107,5 +74,12 @@ The output lists each post with its text, X-weighted length, and whether it's va
 }
 ```
 
-A post is valid when it has text and is 280 weighted characters or fewer.
-When the note can't be read as a thread, or the path isn't a Markdown note in the vault, the output has an `error` field instead, for example `{"error":"Thread is missing a THREAD END marker."}`.
+- Leave out `path` to use the note that's open.
+- Leave out `thread` to split the whole note at 280 characters instead of reading a marked thread.
+- Image links count as text here, so a post with `![[photo.png]]` shows a higher number than it will on X.
+
+If something's wrong, you get an error instead:
+
+```json
+{ "error": "Thread is missing a THREAD END marker." }
+```

@@ -1,119 +1,149 @@
 ---
 title: Troubleshooting
 slug: troubleshooting
-description: Fix NoteTweet connection errors, rejected posts, thread markers, image uploads, scheduler requests, and credential migration.
+description: What NoteTweet's messages mean and how to fix them, from failed connection tests to rejected posts, images, and scheduling.
+tableOfContents:
+  maxHeadingLevel: 2
 ---
 
-NoteTweet reports problems as Obsidian notices.
-When X rejects a request, the notice ends with the short error title X sent back, such as `Unauthorized` or `Forbidden`.
+Find the message you're seeing below. When the problem is on X's side, NoteTweet ends its message with the short reason X gave, such as “Unauthorized”.
 
 ## Connection test fails
 
-Select **Test** next to **Connection** in the account's settings group. It asks X who the account is, which needs read access only.
+### Link all four credentials
 
-**Not connected. Link all four credentials.**
-One of the four fields has no secret linked, or the linked secret is empty on this device.
-Secret Storage doesn't sync, so a synced vault needs its secrets linked again on each device.
+One of the four fields is empty, or its secret has no value on this device. Secret Storage doesn't sync, so this is normal on a new phone or computer. [Link the secrets again](/getting-started/#where-your-credentials-live).
 
-**Not connected: Unauthorized**
-X didn't accept the signed request.
+### Unauthorized
 
-- Check that each value sits in the right field. The API Key Secret goes in **API secret**, not **Access token secret**.
-- Look for a stray space or a missing character from copying.
-- Regenerate the Access Token and Access Token Secret in the [X developer console](https://console.x.com), then link the new values.
-- Check that the device clock is right. OAuth 1.0a signatures carry a timestamp, and X rejects ones that are far off.
+X didn't recognize the credentials. Check these in order:
 
-**Not connected: Client Forbidden**
-The app isn't allowed to use the X API v2. Older apps had to be attached to a Project in the developer console. Check the app's setup there, then regenerate its Access Token and Access Token Secret.
+1. Each value is in the right field. The two secrets are easy to swap.
+2. Nothing was cut off or added when you copied, such as a trailing space.
+3. The values are current. Regenerating a token in the [X developer console](https://console.x.com) cancels the old one.
+4. Your device's clock is right. X rejects requests with the wrong time.
 
-NoteTweet only works with X apps that have OAuth 1.0a enabled. X has disabled it for newly created apps, so a new app can't connect. See [Getting started](/getting-started/#check-your-x-app-first).
+If your app is new, it can't work with NoteTweet. See [Check your X app first](/getting-started/#check-your-x-app-first).
 
-## The connection works, but posting fails
+### Client Forbidden
 
-**Test** only reads, so it can pass while posts fail. A post X rejects shows `Failed to post tweet:` followed by X's reason.
+X says your app isn't enrolled or doesn't have the access it needs. Look for a warning on the app's page in the developer console.
 
-**Forbidden**
-The most common cause is a read-only Access Token.
-Set the app's permissions to **Read and write**, then regenerate the Access Token and Access Token Secret. A token generated before the change stays read-only.
-X also answers `Forbidden` when a post repeats one you already posted, so change the text and try again.
+## Posting fails
 
-**UsageCapExceeded**
-The app has used up its posting allowance for the period. Wait for it to reset, or change your X API plan.
+The connection test only reads from X, so it can pass even when posting doesn't work.
 
-**Too Many Requests**
-You hit a rate limit. Wait a few minutes before posting again.
+### Forbidden
 
-**Post 1 is over 280 characters.**
-The post is too long for X's count, which weighs links, emoji, and CJK characters differently. See [Character counting](/posting-tweets-and-threads/#character-counting).
+Either your token is read-only or the post is a repeat.
 
-## Account messages
+- **Read-only token:** set the app to **Read and write** in the developer console, then regenerate the Access Token and its secret and link the new ones. Changing the permission alone isn't enough.
+- **Repeated post:** X refuses a post that matches a recent one. Change the wording.
 
-**NoteTweet: add an X account in settings first.**
-There are no accounts. Add one under **Settings → NoteTweet → X accounts**.
+### Credits or usage cap
 
-**NoteTweet: that X account is not connected. Check its credentials in settings.**
-The chosen account is missing at least one credential on this device. For the quick-post commands, that's the **Default account**.
+X's API is paid from credits, and yours have run out or you've hit a cap. Check your balance and limits in the [developer console](https://console.x.com).
 
-## Threads from a note
+### Too Many Requests
 
-**Post file as thread** names the note and the problem, for example `Could not parse a thread in Launch.md: Thread is missing a THREAD END marker.`
+You've posted a lot in a short time. Wait a few minutes. If a thread stopped halfway, [continue it](/posting-tweets-and-threads/#before-anything-goes-live) rather than starting again.
 
-| Message                                                    | Fix                                                                                                                   |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `Thread is missing a THREAD START marker.`                 | Add `THREAD START` on its own line. Check that it isn't indented four or more spaces or inside a code block.          |
-| `Thread is missing a THREAD END marker.`                   | Add `THREAD END` on its own line after the thread.                                                                    |
-| `THREAD END appears before THREAD START.`                  | NoteTweet uses the first of each marker in the note. Move or remove the earlier `THREAD END`.                         |
-| `Thread is empty. Add content between the thread markers.` | Write the posts between the markers.                                                                                  |
-| `Tweet 2 is empty. Add content between thread separators.` | The numbered post has no text. Look for two `---` lines with nothing between them, or a `---` right next to a marker. |
+### Post 1 is over 280 characters
 
-**Open a Markdown note in this vault first.** means the active file isn't a Markdown note in this vault.
+Shorten the post, or run **Post tweet** to have a long selection split for you. Links, emoji, and some scripts [count for more than one character](/limits/#character-counting).
+
+### That X account is not connected
+
+The account is missing a credential on this device. **Post file as thread** and **Post selection as tweet** use your **Default account**, so check that one.
+
+## The composer
+
+### The Post button is faded
+
+A post is empty, over 280 characters, or you haven't added an account. The message at the bottom left of the composer says which post problem it is.
+
+### Finish the empty post before adding another
+
+There's already an empty card in the thread. Fill it in or delete it.
+
+### My draft is gone
+
+The composer doesn't keep drafts after you close it. Write threads [in a note](/posting-tweets-and-threads/#post-a-thread-from-a-note) and open them from there.
+
+## Threads in a note
+
+### Thread is missing a THREAD START or THREAD END marker
+
+Both markers have to be there, in capitals, each on its own line. A marker inside a code block or indented by four or more spaces doesn't count.
+
+### THREAD END appears before THREAD START
+
+NoteTweet uses the first of each in the note. Look for a stray `THREAD END` higher up.
+
+### Tweet 2 is empty
+
+There's nothing between two `---` lines, or between a `---` and a marker. Remove the extra `---`.
+
+### Open a Markdown note in this vault first
+
+**Post file as thread** works on the note you have open. Click into the note and run it again.
 
 ## Images
 
-| Message                                          | Fix                                                                                                  |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `Could not find image 'photo.png' in the vault.` | Check the link's spelling, or that the file is still in the vault.                                   |
-| `Post 1 has more than 4 images.`                 | X allows four images per post. Move the rest to another post.                                        |
-| `A post can hold at most 4 images.`              | Same limit, in the composer.                                                                         |
-| `Unsupported image type: image/heic.`            | Pasted images must be GIF, JPEG, PNG, WebP, BMP, or TIFF. Convert the image first.                   |
-| `No image files found in your vault.`            | The image picker found nothing to attach. Add an image to the vault first.                           |
-| `Could not upload 'photo.png': ...`              | X rejected the file. The text after the colon is X's reason, for example a file over X's size limit. |
-| `X could not process the uploaded media.`        | X failed to process a GIF. Try a smaller or re-exported GIF.                                         |
+### Could not find image
 
-NoteTweet uploads every image before it posts anything, so an image problem never leaves half a thread on X.
+The link points to a file that isn't in your vault. Check the spelling, or drag the image in again.
 
-## A thread stopped partway
+### More than 4 images
 
-If X rejects a post in the middle of a thread, the notice says how many went out, for example `Posted 2 of 5, the rest failed: Forbidden`.
-Close the confirmation window, and the composer offers the unsent posts as **Continue thread**, replying to the last live post.
-See [Before anything goes live](/posting-tweets-and-threads/#before-anything-goes-live).
+NoteTweet sends up to [four images per post](/limits/#images). Move the rest to another post.
 
-## Deleting posts
+### Unsupported image type
 
-**Could not delete tweet(s).** means X refused at least one deletion. The notice before it gives X's reason.
-Posts deleted before the failure stay deleted. Remove the rest on X.
+You pasted a format X doesn't take, such as HEIC from an iPhone. Convert it to JPG or PNG.
+
+### Could not upload
+
+X rejected the file, and its reason follows the file name. Images can be [up to 5 MB and GIFs up to 15 MB](/limits/#images).
+
+### X could not process the uploaded media
+
+This happens with GIFs. X recommends at most 1280 × 1080 pixels and 350 frames. If it says it timed out waiting for X, try again.
+
+## Tags and deleting
+
+### The tag wasn't added
+
+NoteTweet tags the note you have open, and only where the text matches word for word. Posts with links or images can be skipped. [Tag posted notes](/posting-tweets-and-threads/#tag-posted-notes) lists the reasons.
+
+### Could not delete tweet(s)
+
+X refused at least one deletion. The rest may already be gone, so check the thread on X and remove what's left there.
 
 ## Scheduling
 
-**Set a scheduler URL in settings first.**
+### Set a scheduler URL first
+
 Scheduling is on, but **Scheduler URL** is empty.
 
-**Failed to schedule tweet: Scheduler request to /scheduleTweet failed with status 401.**
-Your scheduler answered with something other than a 2xx status. A 401 usually means the **Scheduler password** doesn't match the server's. Other codes come from the server, so check its logs.
+### Scheduler request failed with status 401
 
-**Could not load scheduled tweets: ...**
-The **Scheduled tweets** window couldn't reach the scheduler, or it answered with an error.
+The **Scheduler password** doesn't match the one on your server. Any other number comes from your server too, so look in its logs.
 
-## Migrating older credentials
+## Old credentials
 
-**Open settings to unlock and migrate your Secure Mode credentials.**
-Your old credentials are encrypted. Open **Settings → NoteTweet**, select **Migrate now**, and enter your Secure Mode password.
+### Migrate your Secure Mode credentials
 
-**Could not decrypt your credentials - wrong password?**
-The password didn't decrypt the stored credentials. Try again.
+Your credentials are still encrypted by an old version. Open **Settings → NoteTweet**, select **Migrate now**, and enter your Secure Mode password.
 
-**Those credentials did not work. Check your password and try again.**
-The password decrypted something, but X didn't accept it. NoteTweet keeps the encrypted copy.
+### Could not decrypt your credentials, or they did not work
 
-**Credentials remain in plugin data. Retry migration in settings.**
-Secret Storage didn't save the values. Your credentials are untouched. Check the device's keychain, then select **Migrate now**.
+The password was wrong, or X no longer accepts the credentials it protected. Your encrypted copy is still there. If the password is lost, add a new account with fresh values from X.
+
+### Credentials remain in plugin data
+
+Obsidian couldn't save to Secret Storage. Nothing was lost. Check your device's keychain, then select **Migrate now** again.
+
+## Still stuck
+
+[Open an issue](https://github.com/chhoumann/notetweet_obsidian/issues) with the exact message, your Obsidian version, and what you did just before. Leave out your keys.

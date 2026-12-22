@@ -1,98 +1,97 @@
 ---
 title: Getting started
 slug: getting-started
-description: Install NoteTweet, link your X app credentials from Obsidian Secret Storage, test the connection, and post your first tweet.
+description: Check that your X app works with NoteTweet, install the plugin, link your four credentials, and send a first post.
 ---
 
-You need three things to post from Obsidian: NoteTweet, an X developer app with OAuth 1.0a enabled, and the four credentials from that app.
+You'll check your X app, install NoteTweet, and copy four values from X into Obsidian.
 
 ## Check your X app first
 
-NoteTweet signs its requests to the X API with OAuth 1.0a.
-X has disabled OAuth 1.0a for apps created in its developer console, and plans to retire it on March 31, 2027 ([X developer docs](https://docs.x.com/fundamentals/developer-apps)).
+NoteTweet posts through an X developer app that belongs to you. Open the [X developer console](https://console.x.com) and look at your app's keys before you install anything.
 
-That leaves one working path today: an existing X app that already has OAuth 1.0a enabled.
-If you only have a newly created app, NoteTweet can't connect to it.
+<div class="outcomes">
+<div>
+
+**You can use it**
+
+Your app shows an **API Key** and an **Access Token**.
+
+</div>
+<div>
+
+**You can't use it**
+
+Your app only shows a **Client ID**, or you don't have an app yet.
+
+</div>
+</div>
+
+NoteTweet signs in with a method called OAuth 1.0a. X has [switched it off for new apps](https://docs.x.com/fundamentals/developer-apps), so creating one now won't help. X also plans to retire it for every app on March 31, 2027.
+
+X charges you for each post made this way. In December 2026 that's $0.015, or $0.20 if the post has a link. See [X's current prices](https://docs.x.com/x-api/getting-started/pricing). NoteTweet itself is free.
 
 ## Install NoteTweet
 
-NoteTweet needs Obsidian 1.13.4 or later. It runs on desktop and mobile.
+You need Obsidian 1.13.4 or later, on desktop or mobile.
 
-1. In Obsidian, open **Settings → Community plugins**.
-2. If community plugins are turned off, turn them on.
-3. Select **Browse** and search for NoteTweet.
-4. Select **Install**, then **Enable**.
-
-To install by hand, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/chhoumann/notetweet_obsidian/releases/latest).
-Put them in `.obsidian/plugins/notetweet/` inside your vault, then enable NoteTweet under **Settings → Community plugins**.
+1. In Obsidian, open **Settings → Community plugins**. Turn community plugins on if they're off.
+2. Select **Browse** and search for **NoteTweet**.
+3. Select **Install**, then **Enable**.
 
 ## Get your four credentials
 
-Open your app in the [X developer console](https://console.x.com).
-NoteTweet needs four values, and X names two of them differently:
+In the X developer console:
 
-| NoteTweet field     | Name in the X console                        |
-| ------------------- | -------------------------------------------- |
-| API key             | API Key (also called Consumer Key)           |
-| API secret          | API Key Secret (also called Consumer Secret) |
-| Access token        | Access Token                                 |
-| Access token secret | Access Token Secret                          |
-
-The app's permissions must be **Read and write**.
-With Read only, X lets NoteTweet check the connection but rejects every post.
-
-The Access Token takes its permissions from the moment you generate it.
-If you switch the app to Read and write afterwards, regenerate the Access Token and Access Token Secret.
-
-X shows each secret once. If you lose one, regenerate it.
+1. Set the app's permissions to **Read and write**.
+2. Generate a new Access Token and Access Token Secret. A token keeps the permissions it was created with, so an older one may be read-only.
+3. Copy the four values below. X shows each secret only once.
 
 ## Add your account in NoteTweet
 
-1. Open **Settings → NoteTweet**.
-2. Under **X accounts**, select **Add account**. NoteTweet creates a group called "Account 1".
-3. Rename it in **Account name** if you like, for example `@yourhandle`.
-4. Beside **API key**, select **Link...**. Choose an existing secret, or add a new one with a name and the value from X.
-5. Do the same for **API secret**, **Access token**, and **Access token secret**.
-6. Next to **Connection**, select **Test**.
+Open **Settings → NoteTweet**, select **Add account**, and give it a name such as "Personal". Then put each value from X in its place:
 
-Once a field is linked, it shows the masked secret, a button to unlink it, and **Change**.
+<picture class="dark:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-credentials-phone.webp" width="356" height="393"><img src="/screenshots/settings-credentials.webp" alt="The four credential rows in NoteTweet settings, numbered one to four: API key, API secret, Access token, and Access token secret." width="721" height="278" loading="lazy" decoding="async" class="shot"></picture>
+<picture class="light:sl-hidden"><source media="(max-width: 40rem)" srcset="/screenshots/settings-credentials-phone-dark.webp" width="356" height="393"><img src="/screenshots/settings-credentials-dark.webp" alt="The four credential rows in NoteTweet settings, numbered one to four: API key, API secret, Access token, and Access token secret." width="721" height="278" loading="lazy" decoding="async" class="shot"></picture>
 
-<img src="/screenshots/settings-account.webp" alt="NoteTweet settings with @readingnotes as the default account. All four credential fields are linked to secrets and show Change buttons, and Connection reads Not checked." width="729" height="809" loading="lazy" decoding="async" class="screenshot dark:sl-hidden">
-<img src="/screenshots/settings-account-dark.webp" alt="NoteTweet settings with @readingnotes as the default account. All four credential fields are linked to secrets and show Change buttons, and Connection reads Not checked." width="729" height="809" loading="lazy" decoding="async" class="screenshot light:sl-hidden">
+1. **API Key**, sometimes called Consumer Key
+2. **API Key Secret**, sometimes called Consumer Secret
+3. **Access Token**
+4. **Access Token Secret**
 
-When the four values work, the status reads **Connected to X.**
-Anything else shows X's reason, for example `Not connected: Unauthorized`. See [Troubleshooting](/troubleshooting/) for what each one means.
+For each row, select **Link...** and add a secret with the value from X. Obsidian asks you to name it, for example `x-api-key`. Linked rows show dots and a **Change** button, as above.
 
-The first account you add becomes the default account. The quick-post commands always use it.
+When all four are in, select **Test** next to **Connection**. It should say **Connected to X.** If it doesn't, [look up the message](/troubleshooting/#connection-test-fails).
+
+## Send your first post
+
+1. Open the command palette and run **NoteTweet: Post tweet**.
+2. Write something.
+3. Select **Post**.
+
+This publishes to your real account. The next window links to the post and has a **Delete** button in case you were only testing.
+
+Next, learn how to [write a thread in a note](/posting-tweets-and-threads/#post-a-thread-from-a-note).
 
 ## Where your credentials live
 
-The four values live in Obsidian's Secret Storage on this device, never in the plugin's `data.json`.
-NoteTweet's `data.json` holds only account names, account IDs, the default account, and the names of the secrets you linked.
+The four values go in Obsidian's Secret Storage on this device. NoteTweet's own settings file, `data.json`, only records which secrets you linked, by name.
 
-Secret Storage belongs to the device, so a synced vault brings the account names along but not the values.
-On each new device, link the four secrets again.
-Secret Storage is shared by every vault on a device, so a secret you added in one vault shows up in the picker in another.
+That has two effects:
 
-If Obsidian warns that secrets are stored unencrypted, check the device's keychain before adding credentials.
+- **Syncing your vault doesn't copy your credentials.** On each new device, open the account in settings and link the four secrets again.
+- **Secrets are shared between vaults on the same device.** A key you added in one vault shows up in the list in another.
 
-## Post your first tweet
+If Obsidian warns that secrets are stored unencrypted, set up your device's keychain before you add any.
 
-1. Run **NoteTweet: Post tweet** from the command palette.
-2. Check that **Post from** shows your account.
-3. Type your post.
-4. Select **Post**.
+## Install by hand
 
-The confirmation window, **Your tweet is live!**, links to the post on X.
-Select **Great!** to close it, or **Delete** to take the post down again.
-
-To post a thread from a note instead, see [Posting tweets and threads](/posting-tweets-and-threads/).
+If you can't use the plugin browser, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/chhoumann/notetweet_obsidian/releases/latest).
+Put them in `.obsidian/plugins/notetweet/` inside your vault, then enable NoteTweet under **Settings → Community plugins**.
 
 ## Upgrading from an older NoteTweet
 
-Older versions kept credentials in `data.json`.
-When NoteTweet loads, it moves plaintext credentials into Secret Storage and creates a named account for them.
-It reads each value back before it deletes the old copy, so a failed write leaves your credentials where they were.
+Early versions kept credentials in `data.json`. NoteTweet moves them to Secret Storage the first time it loads and puts them in an account called "Default".
+The old copy is deleted only after the new one has been read back correctly.
 
-If you used Secure Mode, open **Settings → NoteTweet** and select **Migrate now** under **Migrate credentials**.
-Enter your Secure Mode password. NoteTweet checks the decrypted credentials with X before it replaces the encrypted copy.
+If you used Secure Mode, NoteTweet needs your old password first. Open **Settings → NoteTweet** and select **Migrate now** under **Migrate credentials**.

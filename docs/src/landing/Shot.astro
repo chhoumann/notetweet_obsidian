@@ -1,0 +1,39 @@
+---
+interface Props {
+	/** File name in /screenshots without suffixes or extension. */
+	name: string;
+	alt: string;
+	size: [width: number, height: number];
+	/** Size of the -phone capture, taken in a narrow window so its text stays readable. */
+	phone: [width: number, height: number];
+	/** Modals bring their own border and rounded corners. */
+	modal?: boolean;
+}
+
+const { name, alt, size, phone, modal = false } = Astro.props;
+---
+
+{
+	['light', 'dark'].map((theme) => {
+		const suffix = theme === 'dark' ? '-dark' : '';
+		return (
+			<picture class={`only-${theme}`}>
+				<source
+					media="(max-width: 40rem)"
+					srcset={`/screenshots/${name}-phone${suffix}.webp`}
+					width={phone[0]}
+					height={phone[1]}
+				/>
+				<img
+					class:list={['shot', { modal }]}
+					src={`/screenshots/${name}${suffix}.webp`}
+					alt={alt}
+					width={size[0]}
+					height={size[1]}
+					loading="lazy"
+					decoding="async"
+				/>
+			</picture>
+		);
+	})
+}
