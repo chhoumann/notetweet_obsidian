@@ -45,8 +45,8 @@ release asset.
 
 ## Build, Test, and Development Commands
 
-- `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
-- `pnpm run build`: typecheck, then production esbuild bundle (`main.js`).
+- `pnpm run dev`: watch-mode Vite build, regenerating `main.js` as you edit.
+- `pnpm run build`: typecheck, then production Vite bundle (`main.js`).
 - `pnpm run lint`: Oxlint, configured in `oxlint.config.mts`, with all nineteen
   `obsidian-policy` rules enabled for plugin source through its `recommended`
   preset. `tests/lint.test.ts` exercises them on valid and invalid files.
