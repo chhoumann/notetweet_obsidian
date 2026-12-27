@@ -17,7 +17,7 @@ permissions:
 
 jobs:
     ci:
-        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/ci.yml@5e721525775ffc0461c9628e0ad05c50315356af # v5.2.0
+        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/ci.yml@39952f61cf127991b526f3773b817f28699836a9 # v6.0.1
         with:
             package-manager: pnpm
             # Matches .mise.toml (node = "24").
@@ -34,7 +34,7 @@ jobs:
     # Desktop E2E against pinned Obsidian builds. It stays in this workflow so
     # a failing E2E job fails "CI" and holds back release-prepare.
     e2e:
-        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/obsidian-e2e.yml@5e721525775ffc0461c9628e0ad05c50315356af # v5.2.0
+        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/obsidian-e2e.yml@39952f61cf127991b526f3773b817f28699836a9 # v6.0.1
         with:
             package-manager: pnpm
             node-version: "24"
