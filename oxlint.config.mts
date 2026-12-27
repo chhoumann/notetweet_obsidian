@@ -14,7 +14,6 @@ export default defineConfig({
 		"main.js",
 		"**/*.js.map",
 		"coverage",
-		"esbuild.config.mjs",
 		"version-bump.mjs",
 		".obsidian-e2e-vaults",
 		".obsidian-e2e-instances",

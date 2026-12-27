@@ -1,6 +1,3 @@
-allowBuilds:
-  esbuild: true
-
 # Refuse to resolve versions published less than 7 days ago. Most malicious
 # npm publishes are detected and pulled within that window. Exclusions are our
 # own shared tooling, released in lockstep with this repo, and exact versions
