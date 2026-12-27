@@ -1,0 +1,5 @@
+{
+	"$schema": "./node_modules/knip/schema.json",
+	"entry": ["src/main.ts", "obsidian-e2e.config.mjs"],
+	"project": ["**/*.{js,mjs,cjs,ts,mts,cts}", "!docs/**"]
+}
