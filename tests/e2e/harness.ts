@@ -23,7 +23,7 @@ export const PLUGIN_ID = "notetweet";
 const { expectedVaultPath, ...obsidianEnv } = resolveObsidianEnvOptions();
 // styles.css is a hand-written release asset shipped alongside main.js, so the
 // provisioned vault symlinks all three artifacts.
-export const PLUGIN_ARTIFACTS = ["main.js", "manifest.json", "styles.css"];
+const PLUGIN_ARTIFACTS = ["main.js", "manifest.json", "styles.css"];
 export const WAIT_OPTS = { timeoutMs: 15_000, intervalMs: 200 };
 export const RELOAD_OPTIONS: PluginReloadOptions = {
 	waitUntilReady: true,
@@ -144,18 +144,12 @@ export function createNoteTweetE2EHarness(testName: string) {
 	};
 }
 
-export async function reloadNoteTweet(
-	plugin: PluginHandle,
-	obsidian: ObsidianClient,
-): Promise<void> {
+async function reloadNoteTweet(plugin: PluginHandle, obsidian: ObsidianClient): Promise<void> {
 	await plugin.reload(RELOAD_OPTIONS);
 	await waitForNoteTweetReady(obsidian);
 }
 
-export async function restoreNoteTweetData(
-	plugin: PluginHandle,
-	obsidian: ObsidianClient,
-): Promise<void> {
+async function restoreNoteTweetData(plugin: PluginHandle, obsidian: ObsidianClient): Promise<void> {
 	await plugin.disable();
 	await plugin.restoreData();
 	await plugin.enable();

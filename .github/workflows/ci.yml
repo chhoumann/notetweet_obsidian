@@ -28,6 +28,7 @@ jobs:
             # Unit and e2e tests typecheck against a separate tsconfig project.
             check-commands: |
                 pnpm run format:check
+                pnpm run knip
                 pnpm run typecheck:e2e
 
     # Desktop E2E against pinned Obsidian builds. It stays in this workflow so

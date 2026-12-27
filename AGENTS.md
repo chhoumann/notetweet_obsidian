@@ -53,6 +53,8 @@ release asset.
 - `pnpm run format <paths>`: format the files you touched with Oxfmt. Add
   `--check` to verify formatting without writing.
 - `pnpm run format:check`: check formatting across the repository.
+- `pnpm run knip`: report unused files, exports, and dependencies, configured in
+  `knip.json`.
 - `pnpm run typecheck` and `pnpm run typecheck:e2e` use the TypeScript 7
   compiler through its native `tsc` binary. The latter checks both unit and
   E2E tests.
@@ -68,6 +70,7 @@ Before opening a PR, run the CI-equivalent checks locally:
 ```bash
 pnpm run lint
 pnpm run format:check
+pnpm run knip
 pnpm run build
 pnpm run test
 pnpm run typecheck:e2e

@@ -5,4 +5,3 @@
 // here. If a test needs an Obsidian API the kit does not cover yet, add it to
 // obsidian-test-kit rather than forking a local stub.
 export * from "obsidian-test-kit/stub";
-export { default } from "obsidian-test-kit/stub";

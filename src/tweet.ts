@@ -11,8 +11,8 @@ export interface TweetDraft {
 	attachments: TFile[];
 }
 
-export const THREAD_START = "THREAD START";
-export const THREAD_END = "THREAD END";
+const THREAD_START = "THREAD START";
+const THREAD_END = "THREAD END";
 
 /** A tweet stored by the self-hosted scheduler. `postat` matches the server field. */
 export interface ScheduledTweet {
